@@ -1,0 +1,200 @@
+#+title: Type Erasure in C++: A Polymorphic Type
+#+date: 2023-05-28 10:43:31
+#+last_modified: 2023-08-03 13:23:18
+#+categories: C++, Type Erasure
+#+keywords: c++, type erasure
+
+In a [[file:2023-05-21-type-erasure-the-basics.org][previews post]], I described the type erasures provided by the STL.
+Most of the time, they are not the best suitable options or the options people
+consider if you mention type erasures.[fn:1] The problem is familiar, and many
+intelligent people have worked on type erasure implementations for decades. The
+implementation of [[https://en.cppreference.com/w/cpp/utility/any][~std::any~]], for example, started with an article from
+Kevlin Henney back in 2000.[fn:2] In this post, I will describe the type erasure
+presented by Sean Parent in his famous talk from 2013:
+[[https://youtu.be/bIhUE5uUFOA][Inheritance is The Base Class of Evil]]
+
+#+begin_info
+This is the second post in a series about type erasures:
+- [[file:2023-05-21-type-erasure-the-basics.org][Part 1: The Basics]]
+- [[file:2023-05-28-type-erasure-polymorphic-type.org][Part 2: A Polymorphic Type]]
+- [[file:2023-07-29-type-erasure-nonowning.org][Part 3: A Nonowning Type Erasure]]
+- [[file:2023-08-03-type-erasure-function-ref.org][Part 4: A callable reference]]
+#+end_info
+
+* Polymorphic Types
+
+Sean Parent defines two points about polymorphism:
+1. The requirements of a polymorphic type, by definition, come from its use
+2. There are no polymorphic types, only /polymorphic use/ of similar types
+
+These points are essential and taken up as a base for a lot of type erasure
+implementations. So now that we settled this, we go to the basics of his type
+erasure idea: move the polymorphic interface into a holder class. The type we
+want to erase is allocated in a holder class as a [[https://en.cppreference.com/w/cpp/language/pimpl][PImpl]], and the type
+erasure provides a unified interface to store and use the type in a type-safe
+manner. The implementation looks like this:
+
+#+begin_src cpp
+#include <iostream>
+#include <memory>
+
+struct dispatcher {
+    void dispatch(const auto& msg) const noexcept {
+        std::cout << "value: " << msg.value << '\n';
+    }
+};
+
+class erasure {
+   public:
+    template <typename T>
+    erasure(T data) : m_pimpl{std::make_unique<model_t<T>>(std::move(data))} {}
+
+    erasure(const erasure& other) : m_pimpl{other.m_pimpl->clone()} {}
+    erasure& operator=(const erasure& other) {
+        erasure(other).swap(*this);
+        return *this;
+    }
+
+    erasure(erasure&&) noexcept = default;
+    erasure& operator=(erasure&&) noexcept = default;
+
+    void swap(erasure& other) noexcept {
+        using std::swap;
+        swap(m_pimpl, other.m_pimpl);
+    }
+
+    void dispatch(const dispatcher& sink) const { m_pimpl->dispatch(sink); }
+
+   private:
+    struct base_t {
+        virtual ~base_t() = default;
+        virtual std::unique_ptr<base_t> clone() const = 0;
+
+        virtual void dispatch(const dispatcher&) const = 0;
+    };
+
+    template <typename T>
+    struct model_t : base_t {
+        model_t(T data) : m_data{data} {}
+        std::unique_ptr<base_t> clone() const override {
+            return std::make_unique<model_t>(*this);
+        }
+
+        void dispatch(const dispatcher& sink) const override {
+            sink.dispatch(m_data);
+        }
+
+        T m_data;
+    };
+
+    std::unique_ptr<base_t> m_pimpl{nullptr};
+};
+#+end_src
+
+The ~erasure~ class makes the polymorphism into an implementation detail. The
+base class ~base_t~ defines the interface for the [[https://en.cppreference.com/w/cpp/language/pimpl][PImpl]] ~m_pimpl~. The
+implementation of the [[https://en.cppreference.com/w/cpp/language/pimpl][PImpl]] is the ~model_t~ template. This template
+resolves the call with his internal dispatch member method.
+
+The provided value semantic make's it also easy to use. The usage in our example
+can look like this:
+#+begin_src cpp
+#include <vector>
+
+void dispatch(const erasure& msg, const dispatcher& sink) {
+    msg.dispatch(sink);
+}
+
+struct int_message {
+    int value = {};
+};
+
+struct float_message {
+    float value = {};
+};
+
+int main() {
+    std::vector<erasure> messages{int_message{.value = 42},
+                                  float_message{.value = 3.14f}};
+
+    dispatcher sink{};
+    for (const auto& msg : messages) {
+        dispatch(msg, sink);
+    }
+}
+#+end_src
+
+This implementation allows polymorphism when needed and does not require the
+messages to inherit from a base class. With this runtime-penalties of
+polymorphism needs only to be paid when required and do not have any additional
+coupling. It also gives the erasure a value semantic, allowing us to use it
+like every other type in the system.
+
+Klaus Iglberger calls this pattern /Type Erasure Compound Design Pattern/, and he
+describes it in great detail in his book /C++ Software Design/[fn:3]. This pattern
+combines external polymorphism with the bridge and prototype design pattern.
+
+* Extensions
+
+If we want to extend the erasure, we only need to touch the erasure class itself.
+We can add other operations into the ~base_t~ class and implement them in
+~model_t~. But what to do if a type we want to erase does not provide the
+necessary member functions? In this case, we need to switch to free functions.
+If we change ~model_t~ to:
+
+#+begin_src cpp -i
+    template <typename T>
+    struct model_t : base_t {
+        model_t(T data) : m_data{data} {}
+        std::unique_ptr<base_t> clone() const override { return std::make_unique<model_t>(*this); }
+
+        void dispatch(const dispatcher& sink) const override {
+            ::dispatch_to_sink(sink, m_data);
+        }
+
+        T m_data;
+    };
+#+end_src
+
+We can use the [[https://en.cppreference.com/w/cpp/language/adl][argument dependent lookup]] to inject the necessary
+functionality, which makes it highly flexible.
+
+One elephant is still in the room: /dynamic memory allocation/. Heap allocations
+could create issues for real-time or embedded systems. We have implemented it
+so we can fix the problem in the implementation directly and define the
+allocation like we want. Additionally, we can create a small object optimization
+to prevent the use of the heap completely if the type fits in the self-defined
+boundaries.
+
+* Summary so far
+
+We now know an additional way to create a type erasure beyond the options
+provided by the STL. We have seen an alternative that is type-safe without
+dependencies to [[https://en.wikipedia.org/wiki/Run-time_type_information][RTTI]] and allows interface extension in a single place. If
+you want to try out this type erasure, you can do so in [[https://godbolt.org/z/z5WbW9Eh3][compiler explorer]].
+
+* References
+
+** Blogs
+
+- [[https://www.modernescpp.com/index.php/c-core-guidelines-type-erasure][C++ Core Guidelines: Type Erasure]]
+- [[https://www.modernescpp.com/index.php/c-core-guidelines-type-erasure-with-templates][C++ Core Guidelines: Type Erasure with Templates]]
+- [[https://davekilian.com/cpp-type-erasure.html][C++ ‘Type Erasure’ Explained]]
+
+** Books
+
+- Klaus Iglberger: /C++ Software Design - Design Principles and Pattern for High-Quality Software/ (2022)
+
+** Videos
+
+- Sean Parent: GoingNative 2013 [[https://youtu.be/bIhUE5uUFOA]["Inheritance Is The Base Class of Evil"]]
+- Sean Parent: CppNow 2013 [[https://youtu.be/_BpMYeUFXv8]["Value Semantics and Concepts-based Polymorphism"]]
+  - "extended" version of /Base Class of Evil/ (bad audio quality)
+- Sean Parent: NDC {London} 2017 [[https://youtu.be/QGcVXgEVMJg]["Better Code: Runtime Polymorphism"]]
+  - updated version of /Value Semantics and Concepts-based Polymorphism/
+- Klaus Iglberger: CppCon 2021 [[https://youtu.be/4eeESJQk-mw]["Breaking Dependencies: Type Erasure - A Design Analysis"]]
+- Klaus Iglberger: CppCon 2022 [[https://youtu.be/qn6OqefuH08]["Breaking Dependencies: Type Erasure - The Implementation Details"]]
+
+[fn:1] Arthur O'Dwyer wrote a post about this and his understanding: [[https://quuxplusone.github.io/blog/2019/03/18/what-is-type-erasure/][What is Type Erasure?]]
+[fn:2] Kevlin Henney, C++ Report 12(7), July/August 2000 [[https://web.archive.org/web/20120627084406/www.two-sdg.demon.co.uk/curbralan/papers/ValuedConversions.pdf][Valued Conversion]]
+[fn:3] Klaus Iglberger, C++ Software Design - Design Principles and Pattern for High-Quality Software

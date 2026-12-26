@@ -1,45 +1,54 @@
-# Chirpy Starter [![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)](https://rubygems.org/gems/jekyll-theme-chirpy) [![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+# zie87.github.io
 
-When installing the [**Chirpy**][chirpy] theme through [RubyGems.org][gem], Jekyll can only read files in the folders `/_data`, `/_layouts`, `/_includes`, `/_sass` and `/assets`, as well as a small part of options of the `/_config.yml` file from the theme's gem. If you have ever installed this theme gem, you can use the command `bundle info --path jekyll-theme-chirpy` to locate these files.
+The source of my blog about C++, embedded development and GNU Guix:
+<https://zie87.github.io>
 
-The Jekyll team claims that this is to leave the ball in the user’s court, but this also results in users not being able to enjoy the out-of-the-box experience when using feature-rich themes.
+Posts are written in [Org](https://orgmode.org). Emacs exports them to HTML and
+[Haunt](https://dthompson.us/projects/haunt.html) builds the site from it. The
+layout is the [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) theme,
+ported to Guile Scheme.
 
-To fully use all the features of **Chirpy**, you need to copy the other critical files from the theme's gem to your Jekyll site. The following is a list of targets:
+## Setup
 
-```shell
-.
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
-```
+The build tools are listed in `manifest.scm`. There are two ways to get them:
 
-To save you time, and also in case you lose some files while copying, we extract those files/configurations of the latest version of the **Chirpy** theme and the [CD][CD] workflow to here, so that you can start writing in minutes.
-
-## Prerequisites
-
-Follow the instructions in the [Jekyll Docs](https://jekyllrb.com/docs/installation/) to complete the installation of the basic environment. [Git](https://git-scm.com/) also needs to be installed.
-
-## Installation
-
-Sign in to GitHub and [**use this template**][use-template] to generate a brand new repository and name it `USERNAME.github.io`, where `USERNAME` represents your GitHub username.
-
-Then clone it to your local machine and run:
-
-```
-$ bundle
-```
+- **Podman:** install `just` and `podman`. The commands below then run in a
+  container image with these tools, which is downloaded on first use.
+- **Guix:** run the commands below in `guix shell -m manifest.scm`.
 
 ## Usage
 
-Please see the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy#documentation).
+```bash
+just serve          # build and serve the site at http://127.0.0.1:8080
+just serve-drafts   # the same, including drafts/
+just build          # only build the site, into _build/site
+just check          # build the site and check its internal links
+```
+
+Run the command again after changing something; the site isn't rebuilt
+automatically.
+
+Pushing to `main` builds, checks and deploys the site to GitHub Pages.
+
+## Changing the build tools
+
+This needs Guix and a GitHub token with the `write:packages` permission:
+
+1. Change `manifest.scm`, or update the pinned Guix version in
+   `.guix-channels-lock.scm`.
+2. Log in once with `guix shell skopeo -- skopeo login ghcr.io`.
+3. Run `just image`. It builds and uploads a new image and writes its name to
+   `.container-image` and the GitHub workflow. Commit both files.
 
 ## License
 
-This work is published under [MIT][mit] License.
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[use-template]: https://github.com/cotes2020/chirpy-starter/generate
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+- **Source code of the site:** Copyright (C) 2023-2026 Tobias Zindl, licensed
+  under the GNU General Public License, version 3 or (at your option) any later
+  version, see `LICENSE`.
+- **Posts and pages** in `posts/`, `drafts/` and `pages/`, including their code
+  examples and images: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Chirpy theme** by Cotes Chung: the files in `assets/chirpy`, and the parts of
+  the layout and configuration that are based on it, are under the MIT license,
+  see `assets/chirpy/LICENSE`.
+- **Avatar and favicons:** from the [Freedoom](https://freedoom.github.io)
+  project, under its BSD license, see `assets/img/LICENSE.freedoom.txt`.

@@ -1,0 +1,62 @@
+#+title: Data-Oriented Design: The Primality of Operand vs Operation
+#+date: 2023-05-09 20:07:12
+#+categories: Pattern, Game Programming
+#+keywords: c++, data-oriented, pattern
+
+* References
+
+** Articles
+
+- [[https://github.com/jslee02/awesome-entity-component-system][awesome-ecs]]
+
+- Discussion between Casey Muratori and Robert C. Martin (Uncle Bob).[fn:1]
+- Tobias Stein: [[https://tsprojectsblog.wordpress.com/portfolio/entity-component-system/][Entity Component System]]
+- Tobias Stein: [[https://www.gamedev.net/articles/programming/general-and-gameplay-programming/the-entity-component-system-c-game-design-pattern-part-1-r4803/][The Entity-Component-System - C++ Game Design Pattern (Part 1)]]
+- Tobias Stein: [[https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-entity-component-system-bountyhunter-game-part-2-r4804/][The Entity-Component-System - BountyHunter game (Part 2)]]
+- [[https://github.com/skypjack/entt/wiki/EnTT-in-Action][EnTT in Action]]
+- [[https://skypjack.github.io/pdf/the_cpp_of_entt.pdf][The C++ of EnTT]]
+- [[http://entity-systems.wikidot.com/test-for-parallel-processing-of-components#cpp][Test For Parallel Processing Of Components]]
+- [[http://entity-systems.wikidot.com/es-tutorials][ES Tutorials]]
+- [[https://austinmorlan.com/posts/entity_component_system/][A simple Entity Component System]]
+- [[https://www.codingwiththomas.com/blog/an-entity-component-system-from-scratch][An Entity-Component-System From Scratch]]
+- [[https://www.david-colson.com/2020/02/09/making-a-simple-ecs.html][How to make a simple entity-component-system in C++]]
+- [[https://indiegamedev.net/2020/05/19/an-entity-component-system-with-data-locality-in-cpp/][An Entity Component System in C++ with Data Locality]]
+- [[https://dean-j-k-james.medium.com/introduction-to-entity-component-system-64c371f274bd][Introduction to Entity Component System]]
+
+- [[https://web.archive.org/web/20220118154525/https://www.gamedev.net/tutorials/_/technical/game-programming/understanding-component-entity-systems-r3013/][Understanding Component-Entity-Systems]]
+- [[https://web.archive.org/web/20200801075022/https://www.gamedev.net/tutorials/_/technical/game-programming/implementing-component-entity-systems-r3382/][Implementing Component-Entity-Systems]]
+
+- [[https://web.archive.org/web/20230208032643/http://t-machine.org/index.php/2007/09/03/entity-systems-are-the-future-of-mmog-development-part-1/][Entity Systems are the future of MMOG development – Part 1]]
+- [[https://t-machine.org/index.php/2014/03/08/data-structures-for-entity-systems-contiguous-memory/][Data Structures for Entity Systems: Contiguous memory]]
+- [[https://t-machine.org/index.php/2012/03/16/entity-systems-what-makes-good-components-good-entities/][Entity Systems: what makes good Components? good Entities?]]
+- [[https://web.archive.org/web/20221204040710/https://t-machine.org/index.php/2013/05/30/designing-bomberman-with-an-entity-system-which-components/][Designing Bomberman with an Entity System: Which Components?]]
+
+- [[https://web.archive.org/web/20221028003441/https://www.gamedev.net/tutorials/_/technical/game-programming/case-study-bomberman-mechanics-in-an-entity-component-system-r3159/][Case Study: Bomberman Mechanics in an Entity-Component-System]]
+- [[https://savas.ca/nomad][Nomad Game Engine]]
+
+- Mick West: [[https://cowboyprogramming.com/2007/01/05/evolve-your-heirachy/][Evolve Your Hierarchy: Refactoring Game Entities with Components]]
+
+- Randy Gaul: [[https://web.archive.org/web/20141010145330/http://www.randygaul.net/2013/05/20/component-based-engine-design/][Component Based Engine Design]]
+- Randy Gaul: [[https://web.archive.org/web/20141011213919/http://www.randygaul.net/2014/06/10/sane-usage-of-components-and-entity-systems][Sane Usage of Components and Entity Systems]]
+
+- Noel: [[https://gamesfromwithin.com/data-oriented-design][Data-Oriented Design (Or Why You Might Be Shooting Yourself in The Foot With OOP)]]
+
+- Jungwan Byun: [[https://raw.githubusercontent.com/fastbird/doecs/master/doecs_v1.0.pdf][Data-oriented Entity Component System]]
+- Toni Härkönen: [[https://trepo.tuni.fi/bitstream/handle/123456789/27593/H%C3%A4rk%C3%B6nen.pdf][Advantages and Implementation of Entity-Component-Systems]]
+
+** Books
+
+- Richard Fabian: [[https://www.dataorienteddesign.com/dodbook/][/Data-oriented Design/]]
+
+** Videos
+
+- Mike Acton: CppCon 2014 [[https://youtu.be/rX0ItVEVjHc]["Data-Oriented Design and C++"]]
+- Stoyan Nikolov: CppCon 2018 [[https://youtu.be/yy8jQgmhbAU]["OOP Is Dead, Long Live Data-oriented Design"]]
+- Casey Muratori: [[https://youtu.be/tD5NrevFtbU]["Clean" Code, Horrible Performance]]
+
+** Libraries
+
+- [[https://github.com/skypjack/entt][EnTT: Gaming meets modern C++]]
+- [[https://github.com/vittorioromeo/ecst][ecst: Experimental C++14 multithreaded compile-time entity-component-system library]]
+
+[fn:1] you can read the discussion on [[https://github.com/cmuratori/misc/tree/main][github]]

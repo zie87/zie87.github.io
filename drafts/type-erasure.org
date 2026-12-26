@@ -1,0 +1,54 @@
+#+title: Type Erasure
+#+date: 2023-05-09 20:07:12
+#+categories: Tutorial, Type Erasure
+#+keywords: c++
+
+* Unused
+
+* References
+
+** Blogs
+
+- Andrzej’s series on type erasure ([[https://akrzemi1.wordpress.com/2013/11/18/type-erasure-part-i/][Part 1]] , [[https://akrzemi1.wordpress.com/2013/12/06/type-erasure-part-ii/][Part 2]] , [[https://akrzemi1.wordpress.com/2013/12/11/type-erasure-part-iii/][Part 3]] , [[https://akrzemi1.wordpress.com/2014/01/13/type-erasure-part-iv/][Part 4]])
+- [[https://cplusplus.com/articles/oz18T05o/][C++ type erasure]]
+- [[http://aherrmann.github.io/programming/2014/10/19/type-erasure-with-merged-concepts/][Type Erasure with Merged Concepts]]
+- [[https://blog.the-pans.com/type-erasure/][C++ Type Erasure and ‘std::function’]]
+- [[http://www.goldsborough.me/cpp/2018/05/22/00-32-43-type_erasure_for_unopinionated_interfaces_in_c++/][Type Erasure for Unopinionated Interfaces in C++]]
+- [[https://www.codeproject.com/Articles/1208983/Generic-Algorithms-on-Runtime-Types-in-Cplusplus-T][Generic Algorithms on Runtime Types in C++ Through Type Erasure]]
+- [[https://devtut.github.io/cpp/type-erasure.html#a-move-only-std-function][Type Erasure]]
+- [[https://stackoverflow.com/questions/5450159/type-erasure-techniques][Type erasure techniques]]
+- [[https://www.foonathan.net/2020/01/type-erasure/][~std::polymorphic_value~ + Duck Typing = Type Erasure]]
+
+** Paper
+
+- [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p0201r6.html][P0201R6 ~polymorphic_value~: A Polymorphic Value Type for C++]]
+
+** Videos
+
+- [[https://www.youtube.com/watch?v=5PZVuUzP34g][CppCon 2014: Cheinan Marks "Practical Type Erasure"]]
+- [[https://youtu.be/JPbzOSc3Q7I][CppNow 2014: Cheinan Marks "Practical Type Erasure: A ~boost::any~ Based Configuration Framework"]]
+- [[https://www.youtube.com/watch?v=yB2H44TzYCI][Meeting C++ 2022: Olivia Quinet "Experimenting with type erasure in C++17"]]
+- [[https://youtu.be/gVGtNFg4ay0][CppCon 2017: Louis Dionne “Runtime Polymorphism: Back to the Basics”]]
+- [[https://www.youtube.com/watch?v=tbUCHifyT24][CppCon 2019: Arthur O'Dwyer "Back to Basics: Type Erasure"]]
+- [[https://youtu.be/0I0FD3N5cgM][CppCon 2014: Zach Laine "Pragmatic Type Erasure: Solving OOP Problems w/ Elegant Design Pattern"]]
+- [[https://www.youtube.com/watch?v=e3GcXIHL8NA][ACCU 2022: Pavel Novikov "Fun With Type Erasure"]]
+
+- [[https://www.youtube.com/watch?v=ZPk8HuyrKXU][Type Erasure]]
+- [[https://youtu.be/OBdVTyGE4xg][C++: Type erasure for methods with differing in return types]]
+
+- Re-implement ~std::function~ using type-erasure step by step ([[https://youtu.be/4sCfFAAbl70][Part1]], [[https://youtu.be/w8VLYtcB6xw][Part2]])
+
+** Books
+
+- [[https://subscription.packtpub.com/book/programming/9781838559915/9/ch09lvl1sec64/learning-the-c-type-eraser-pattern][Learning the C++ type eraser pattern]]
+
+** Code
+
+- [[https://github.com/nliccini/cpp-type-erasure][cpp-type-erasure]]
+- [[https://github.com/boost-ext/te][Boost::ext TE]]
+- [[https://github.com/ldionne/dyno][Dyno: Runtime polymorphism done right]]
+- [[http://stlab.adobe.com/group__poly__related.html][Adobe: Poly]]
+- [[https://github.com/facebook/folly/blob/main/folly/Poly.h][Folly: Poly]]
+- [[https://www.boost.org/doc/libs/1_82_0/doc/html/boost_typeerasure/basic.html][Boost::type-erasure]]
+- [[https://github.com/atomgalaxy/liberasure][liberasure]]
+- [[https://github.com/jbcoe/polymorphic_value][A polymorphic value-type for C++]]

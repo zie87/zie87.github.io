@@ -1,0 +1,230 @@
+#+title: Type Erasure in C++: A callable reference
+#+date: 2023-08-03 12:47:00
+#+last_modified: 2024-01-28 16:18:14
+#+categories: C++, Type Erasure
+#+keywords: c++, type erasure, functional, function_ref, proposal, P0792
+
+I regularly need to pass functions or callables around in my daily work.
+If you want to implement a work queue or if you're going to implement an observer
+you will need to pass and store callable objects.
+
+#+begin_info
+This is the fourth post in a series about type erasures:
+- [[file:2023-05-21-type-erasure-the-basics.org][Part 1: The Basics]]
+- [[file:2023-05-28-type-erasure-polymorphic-type.org][Part 2: A Polymorphic Type]]
+- [[file:2023-07-29-type-erasure-nonowning.org][Part 3: A Nonowning Type Erasure]]
+- [[file:2023-08-03-type-erasure-function-ref.org][Part 4: A callable reference]]
+#+end_info
+
+* What do we have?
+
+In C++, you have some options to do this out of the box: function pointers,
+[[https://en.cppreference.com/w/cpp/utility/functional/function][~std::function~]], [[https://en.cppreference.com/w/cpp/utility/functional/move_only_function][~std::move_only_function~]][fn:3] or templates. All this
+options come with their advantages and drawbacks.[fn:1] For me, as an embedded C++
+developer following points or important:
+1. easy to use and works with most callable objects
+2. small overhead (small object size, no allocations, no exceptions)
+3. no bloat and good to optimize
+
+None of the provided options checks all criteria:
+- templates are not so easy to use and can potentially bloat the system[fn:2]
+- function pointer can not handle most callable objects
+- [[https://en.cppreference.com/w/cpp/utility/functional/function][~std::function~]] and [[https://en.cppreference.com/w/cpp/utility/functional/move_only_function][~std::move_only_function~]] have a larger
+  object size to allow small buffer optimization or need dynamic memory and are
+  not easy to optimize by the compiler.
+
+But gladly, there is another option: */~function_ref~/*.
+
+* The Pattern
+
+A ~function_ref~ (sometimes called ~function_view~) is a lightweight non-owning
+generic callable object with reference semantics. This description makes it already
+similar to the [[file:2023-07-29-type-erasure-nonowning.org][non-ownwing type erasure]] described in the previous type erasure
+post. And the main idea is nearly identical: store the callable type erased and
+hold a function pointer to a lambda, which handles a type-safe cast based on a generic constructor.
+
+The C++ standard does not yet provide a ~function_ref~ implementation, but it
+is already [[https://wg21.link/p0792r14][proposed]]. Lucky for us, a simple version is easy to
+implement.
+
+At first, we need to enforce a function signature as a template
+parameter. We do this via [[https://en.cppreference.com/w/cpp/language/partial_specialization][partial template specialization]]. We need o define the template prototype:
+
+#+attr_html: :class nolineno
+#+begin_src cpp
+template <typename>
+class function_ref;
+#+end_src
+
+The prototype allows us to enforce a signature with a template specialization:
+
+#+attr_html: :class nolineno
+#+begin_src cpp
+template <typename RETURN_T, typename... ARG_Ts>
+class function_ref<RETURN_T(ARG_Ts...)> {
+  /* ... */
+};
+#+end_src
+
+The next step is to define our member parameters. We need a ~void*~ to store
+the address for our callable object: ~void* m_callable{nullptr};~. We also need
+a pointer to a function that will receive our ~m_callable~ together with all
+function parameters:
+
+#+attr_html: :class nolineno
+#+begin_src cpp
+using function_type = RETURN_T(void*, ARG_Ts...);
+function_type* m_erased_fn{nullptr};
+#+end_src
+
+Now we need to define a generic constructor which initializes our member variables.
+~m_callable~ will store the address of the provided callable, and ~m_erased_fn~
+needs to point at a function that will cast our callable back in his original
+type and then calls it with all parameters:
+#+attr_html: :class nolineno
+#+begin_src cpp
+template <typename CALLABLE_T>
+    requires(!std::is_same_v<std::decay_t<CALLABLE_T>, function_ref>)
+function_ref(CALLABLE_T&& callable) noexcept
+    : m_callable{std::addressof(callable)}
+    , m_erased_fn{[](void* ptr, ARG_Ts... args) -> RETURN_T {
+          return (*static_cast<std::add_pointer_t<CALLABLE_T>>(ptr))(
+              std::forward<ARG_Ts>(args)...);
+      }}
+{}
+#+end_src
+
+The last step is to define our call operator. This operator only needs to call
+~m_erased_fn~ with our stored callable (~m_callable~) and all necessary
+parameters:
+
+#+attr_html: :class nolineno
+#+begin_src cpp
+RETURN_T operator()(ARG_Ts... args) const {
+  return m_erased_fn(m_callable, std::forward<ARG_Ts>(args)...);
+}
+#+end_src
+
+If we put all this together, it looks like this[fn:5]:
+
+#+begin_src cpp
+#include <memory>
+#include <type_traits>
+
+template <typename>
+class function_ref;
+
+template <typename RETURN_T, typename... ARG_Ts>
+class function_ref<RETURN_T(ARG_Ts...)> {
+   public:
+    template <typename CALLABLE_T>
+        requires(!std::is_same_v<std::decay_t<CALLABLE_T>, function_ref>)
+    function_ref(CALLABLE_T&& callable) noexcept
+        : m_callable{std::addressof(callable)}
+        , m_erased_fn{[](void* ptr, ARG_Ts... args) -> RETURN_T {
+              return (*static_cast<std::add_pointer_t<CALLABLE_T>>(ptr))(
+                  std::forward<ARG_Ts>(args)...);
+          }}
+    {}
+
+    RETURN_T operator()(ARG_Ts... args) const {
+        return m_erased_fn(m_callable, std::forward<ARG_Ts>(args)...);
+    }
+
+   private:
+    using function_type = RETURN_T(void*, ARG_Ts...);
+    void* m_callable{nullptr};
+    function_type* m_erased_fn{nullptr};
+};
+#+end_src
+
+#+begin_warning
+The provided implementation is only an example and has some serious flaws and
+is only to illustrate the idea. If you want use it you should stick to an
+already existing implementation like [[https://github.com/zhihaoy/nontype_functional/blob/p0792r13/include/std23/function_ref.h][zhihaoy/nontype_functional@p0792r13.]]
+or adapt the implementation. I described how a complete implementation can be
+done in a different [[file:2023-08-05-function-ref.org][blog post]]. If you want to do it on your own, this blog post gives a good overview what you
+should consider: [[https://www.foonathan.net/2017/01/function-ref-implementation/][Implementing ~function_view~ is harder than you might think]]
+#+end_warning
+
+We can use it similar to the [[https://en.cppreference.com/w/cpp/utility/functional/function][~std::function~]] implementation of the first type
+erasure [[file:2023-05-21-type-erasure-the-basics.org][post]][fn:4]:
+
+#+begin_src cpp
+#include <iostream>
+#include <vector>
+
+struct dispatcher {
+    void dispatch(const auto& msg) const noexcept {
+        std::cout << "value: " << msg.value << '\n';
+    }
+};
+
+struct int_message {
+    int value = {};
+};
+
+struct float_message {
+    float value = {};
+};
+
+int main() {
+    using function_type = function_ref<void(const dispatcher&)>;
+
+    std::vector<function_type> messages{[](const dispatcher& sink) {
+                                            int_message msg{.value = 42};
+                                            sink.dispatch(msg);
+                                        },
+                                        [](const dispatcher& sink) {
+                                            float_message msg{.value = 3.14f};
+                                            sink.dispatch(msg);
+                                        },};
+
+    dispatcher sink{};
+    for (const auto& msg : messages) {
+        msg(sink);
+    }
+}
+#+end_src
+
+In this code, we create a vector of our ~function_ref~ type, which stores the
+addresses of non-generic lambdas without capture and use the call
+operator for each of them inside the for loop.
+
+* Summary so far
+
+A ~function_ref~ object provides a lightweight and efficient way to work with
+callable objects in C++. It is a non-owning alternative to [[https://en.cppreference.com/w/cpp/utility/functional/function][~std::function~]],
+which completely avoids unnecessary memory allocations, and still containing a
+small object size. These properties allow a significant performance improvement
+compared to [[https://en.cppreference.com/w/cpp/utility/functional/function][~std::function~]][fn:6] and make it a perfect tool in the
+toolbox for embedded development.
+
+* References
+
+** Blogs
+
+- [[https://vittorioromeo.info/index.html][Vittorio Romeo]]: [[https://vittorioromeo.info/index/blog/passing_functions_to_functions.html][passing functions to functions]]
+- [[https://www.foonathan.net/][Foonathan]]: [[https://www.foonathan.net/2017/01/function-ref-implementation/][Implementing ~function_view~ is harder than you might think]]
+
+** Paper
+
+- P0792: [[https://wg21.link/p0792r14][~function_ref: a type-erased callable reference~]]
+
+** Videos
+
+- Vittorio Romeo: Meeting C++ 2017 [[https://youtu.be/6EQRoqELeWc][Lightning Talk: ~function_ref~]]
+- Vittorio Romeo: CppNow 2019 [[https://youtu.be/5V74RPUEu5s][Higher-order functions and ~function_ref~]]
+
+** Code
+
+- [[https://github.com/zhihaoy/nontype_functional/blob/p0792r13/include/std23/function_ref.h][zhihaoy/nontype_functional@p0792r13]] complete implementation of ~function_ref~
+- [[https://github.com/llvm/llvm-project/blob/llvmorg-16.0.6/llvm/include/llvm/ADT/STLFunctionalExtras.h][~llvm::function_ref~]] implementation used by to LLVM Project
+- [[https://github.com/TartanLlama/function_ref][~tl::function_ref~]] implementation by /Tartan Llama/
+
+[fn:1] The proposal [[https://wg21.link/p0792r14][P0792]] provides a good overview over the advantages and disadvantages.
+[fn:2] Jason Turner wrote an article about this: [[https://articles.emptycrate.com/2008/05/06/nobody_understands_c_part_5_template_code_bloat.html][template code bloat]]
+[fn:3] ~std::move_only_function~ will be part of [[https://en.cppreference.com/w/cpp/23][C++23]] and was proposed in [[https://wg21.link/p0288r9][P0288]]
+[fn:4] You can find the example in compiler explorer: [[https://godbolt.org/z/evorMPo58][https://godbolt.org/z/evorMPo58]]
+[fn:5] This implementation is a slightly simplified version of [[https://github.com/llvm/llvm-project/blob/llvmorg-16.0.6/llvm/include/llvm/ADT/STLFunctionalExtras.h][~llvm::function_ref~]]
+[fn:6] You can see a benchmark in this blog post: [[https://vittorioromeo.info/index/blog/passing_functions_to_functions.html][passing functions to functions]]

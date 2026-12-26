@@ -1,6 +1,8 @@
-;; What follows is a "manifest" equivalent to the command line you gave.
-;; You can store it in a file that you may then pass to any 'guix' command
-;; that accepts a '--manifest' (or '-m') option.
+;; Packages for building the blog, for example: guix shell -m manifest.scm -- just serve
+;;
+;; They are also the content of the container image that is used on GitHub and on
+;; systems without Guix. Run `just image` after changing them.
 
 (specifications->manifest
-  (list "ruby@3.2" "jekyll" "bundler" "libffi" "make" "gcc-toolchain"))
+  (list "bash-minimal" "coreutils" "haunt@0.4.0" "guile@3.0" "emacs-minimal"
+        "python" "python-pygments" "just"))
