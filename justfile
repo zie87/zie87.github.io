@@ -1,21 +1,34 @@
 # vim: set ft=make :
 root_dir := justfile_directory()
 
+# Guile reads and writes files in the encoding of the locale.
+export LC_ALL := "C.UTF-8"
+
+# Haunt from `just setup`. These paths don't exist when Haunt comes from Guix.
+export PATH := root_dir / ".haunt/bin" + ":" + env("PATH")
+export GUILE_LOAD_PATH := root_dir / ".haunt/share/guile/site/3.0" + ":" + env("GUILE_LOAD_PATH", "")
+export GUILE_LOAD_COMPILED_PATH := root_dir / ".haunt/lib/guile/3.0/site-ccache" + ":" + env("GUILE_LOAD_COMPILED_PATH", "")
+
 default:
 	@just --list
 
-_run-in-guix-shell cmd *args:
-	#!/usr/bin/env -S sh -eu
-	guix shell -m manifest.scm -- just {{ cmd }} {{ args }}
+# build Haunt from source into .haunt/ (not needed with Guix)
+setup *args:
+	tools/setup.sh {{ args }}
 
-_start-jekyll:
-	bundle exec jekyll s
+# export the Org posts and pages to HTML
+export *args:
+	emacs -Q --batch -l tools/org-export.el _build {{ args }}
 
-_start-jekyll-draft:
-	bundle exec jekyll s --draft
+# build the site with Haunt into _build/site
+build: export
+	haunt build
 
-# start jekyll server (normal mode)
-start: (_run-in-guix-shell "_start-jekyll")
+# build and serve the site at http://127.0.0.1:8080
+serve: build
+	haunt serve
 
-# start jekyll server (draft mode)
-start_draft: (_run-in-guix-shell "_start-jekyll-draft")
+# like serve, but including the drafts
+serve-drafts: (export "drafts")
+	haunt build
+	haunt serve
