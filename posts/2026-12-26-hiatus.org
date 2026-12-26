@@ -1,0 +1,36 @@
+#+title: Back After a Long Break
+#+date: 2026-12-26 18:00:00
+#+categories: Blog
+#+keywords: blog, guix, hurd, c++, embedded
+
+The last post on this blog is two and a half years old. There was always something more urgent than the next post, and at some point the break was longer than the time I had been writing. Now it is the Christmas holidays, and I finally have some time to explain what happened and what comes next.
+
+* What happened?
+
+In short: life and work. My family got bigger, and I started a new job. There I found a large legacy code base with a lot of pitfalls, in a field where you have to prove that your software does what it should. Getting it into shape took a long time, but I learned a lot. After that came a new role with more responsibility, and then the next project. There was not much time left for a blog at the end of the day.
+
+In the meantime, AI (or [[https://gnu.org/philosophy/words-to-avoid.html#ArtificialIntelligence][bullshit generators]], as the GNU project calls them) took off. Since then, everything feels rushed and blurred to me. Tasks that would have taken days before are now done in less than an hour, but the result is way more tasks in parallel, way more slop, and topics that switch faster. This is also the main reason why I want to write again. A post forces me to slow down, give a topic some structure and sort my mind.
+
+#+begin_info
+*A note about AI:* I see the benefits. But LLMs generate code faster than anybody can review it properly, and at some point nobody can reason about it without AI anymore. For me, this is technical debt, and it will bite us sooner or later. LLMs also ignore the licenses of the code they were trained on, which goes against the spirit of free software. And there are environmental and social costs. But all of this is not the topic of this post.
+#+end_info
+
+* What did I do in the meantime?
+
+I did not stop programming. These are some of the things that kept me busy:
+
+- [[https://github.com/zie87/ztl][ztl]] :: An embedded C++ library for legacy systems that are stuck with C++14.
+- [[https://hurdfromscratch.dev/][GNU/Hurd from Scratch]] :: The [[https://www.gnu.org/software/hurd/][GNU Hurd]] piqued my interest, so I started a book about how to build a GNU/Hurd system from source and boot it in QEMU. It is still in a very early state.
+- [[https://guix.gnu.org/][GNU Guix]] :: I now also use Guix System for work, and I'm still happy with it.
+
+My opinions have not changed much, but my focus has. I still like C++, but it is not the center of everything anymore. I started to experiment with other languages. I especially like to write utility tools in [[https://go.dev/][Go]] these days, but [[https://ziglang.org/][Zig]] and [[https://vala.dev/][Vala]] are also languages I want to use more.
+
+I'm also way more interested in Guix, the Hurd and free software in general. At work, I currently spend my time with simulators like [[https://renode.io/][Renode]] and the search for better HAL abstractions. Reverse engineering has also changed a lot since the rise of bullshit generators, and a lot of projects worth exploring are popping up in this area.
+
+* A new engine
+
+If you have been here before, the blog should look familiar. But under the hood, nearly everything is new. I replaced [[https://jekyllrb.com/][Jekyll]] with [[https://dthompson.us/projects/haunt.html][Haunt]], a static site generator written in [[https://www.gnu.org/software/guile/][Guile Scheme]], and the posts are now written in Org. I had wanted to do this since last year, and the holidays gave me the time for it. How the port works is a topic for its own post.
+
+* What comes next?
+
+I'm preparing posts about the Hurd and Guix, so expect less C++ than before. I also want to share some lessons from working with legacy code. But the next post will probably be about how I failed hard at installing [[https://www.parabola.nu/][Parabola]], a fully free distribution based on Arch Linux. Hopefully, it will not take another two and a half years.
