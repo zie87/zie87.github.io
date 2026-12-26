@@ -63,6 +63,7 @@
         posts)
    (map (match-lambda ((url . sxml) (html-artifact url sxml))) pages)
    (list
+    (verbatim-artifact "assets/sw.min.js" "/sw.min.js")
     (serialized-artifact "/404.html" (not-found-page site posts) sxml->html)
     (text-artifact "/feed.xml" (lambda (port) (atom-feed site posts port)))
     (text-artifact "/sitemap.xml"

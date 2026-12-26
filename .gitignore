@@ -1,9 +1,6 @@
 # Build output
 _build
 
-# Haunt built by `just setup`
-.haunt
-
 # Python cache
 __pycache__
 
