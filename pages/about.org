@@ -1,15 +1,16 @@
 #+title: About
 
-I have been a software engineer from Germany since 2009. I love to program in
-C++, especially for handhelds and embedded devices.
+I'm a software engineer from Germany and have been doing this since 2009. I still like to program in C++, especially for embedded devices, but it is not the center of everything anymore. These days, I'm also interested in GNU Guix, the GNU Hurd and free software in general.
 
-The motivation behind this blog is to keep notes about patterns, techniques,
-and idioms I stumble over. The posts are more in a notebook style, and I will
-revisit them over time to add information and references or update them if I
-see any issues. The main goal is to show the basic ideas and use them as a
-discussion base or to remind me about the pattern and ideas.
+The motivation behind this blog is to keep notes about patterns, techniques, tools and systems I stumble over. Writing a post also forces me to slow down, give a topic some structure and sort my mind. The posts are more in a notebook style, and I will revisit them over time to add information and references or update them if I see any issues. The main goal is to show the basic ideas and use them as a discussion base or as a reminder for myself.
 
 #+begin_warning
-*Disclaimer:* The posts on this site are my own and don't necessarily represent
-any company's position, strategies, or opinions.
+*Disclaimer:* The posts on this site are my own and don't necessarily represent any company's position, strategies, or opinions.
 #+end_warning
+
+Besides the blog, I work on these projects:
+
+- [[https://hurdfromscratch.dev/][GNU/Hurd from Scratch]] :: A book about how to build a GNU/Hurd system from source and boot it in QEMU. It is still in a very early state.
+- [[https://github.com/zie87/ztl][ztl]] :: An embedded C++ library for legacy systems that are stuck with C++14.
+
+
