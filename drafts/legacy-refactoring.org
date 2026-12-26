@@ -1,0 +1,18 @@
+#+title: Refactoring of a Legacy Code Base
+#+date: 2023-10-08 12:00:00
+#+categories: C++
+#+keywords: c++, legacy code, refactoring
+
+#+begin_warning
+Only the definitions exist so far. Title, date and category are placeholders.
+#+end_warning
+
+* Definitions
+
+- Refactoring :: Change the code without changing the behavior.
+- Legacy code ::
+  1. Code without tests (Feathers).
+  2. Source code that relates to a no longer supported or manufactured operating system or other computer technology.
+  3. Generally, it refers to code that a team or a programmer inherits from somewhere else (external or internal).
+
+TODO: lessons from working with legacy code, as announced in [[file:../posts/2026-12-26-hiatus.org][the post about the break]]

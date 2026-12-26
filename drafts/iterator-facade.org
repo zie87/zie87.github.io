@@ -1,0 +1,105 @@
+#+title: Reinventing the Wheel: iterator_facade
+#+date: 2023-09-30 10:20:35
+#+categories: C++, Reinventing the Wheel
+#+keywords: c++, pattern, iterator, proposal, P2727
+
+#+begin_warning
+This draft stops where the proposal starts.
+#+end_warning
+
+If you have ever worked with the Standard Template Library of C++ you will come
+across iterators. Iterators in the STL are essential for the standard algorithms
+and containers to work and interoperate with each other. The usage of iterators
+as a generic concept enables a lot of flexibility and reusability, but it also
+comes with a price. Writing your own iterator which integrates well with the STL
+is surprisingly hard. Luckily, there is a proposal which tries to simplify
+this task: [[https://wg21.link/p2727r1][P2727: ~std::iterator_interface~]].
+
+* Iterator Pattern
+
+Before we dig into the proposal we should take a look at what an iterator
+pattern is:
+
+- Iterator Pattern :: A behavioral design pattern, which provides a way to access the elements of
+  an aggregate object sequentially without exposing its underlying representation.[fn:1]
+
+So an iterator abstracts the representation of data to allow an abstract access
+to this data. This is used in the STL to enable the reuse of algorithms and to
+define an abstract API contract for containers. The STL distinguishes iterators
+by six categories[fn:2]:
+1. [[https://en.cppreference.com/w/cpp/named_req/InputIterator][LegacyInputIterator]]
+2. [[https://en.cppreference.com/w/cpp/named_req/OutputIterator][LegacyOutputIterator]]
+3. [[https://en.cppreference.com/w/cpp/named_req/ForwardIterator][LegacyForwardIterator]]
+4. [[https://en.cppreference.com/w/cpp/named_req/BidirectionalIterator][LegacyBidirectionalIterator]]
+5. [[https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator][LegacyRandomAccessIterator]]
+6. [[https://en.cppreference.com/w/cpp/named_req/ContiguousIterator][LegacyContiguousIterator]]
+
+Each of these categories provides you a well defined set of member methods and
+guarantees about the used iterator. This information is used to check if
+algorithms can be used or if optimizations are possible. This means if you want
+to provide your own iterator, you need to define the proper category for your iterator
+and also implement all necessary methods and typedefs for your iterator to
+fulfill the API and the guarantees. A random access iterator for example needs
+to provide the following methods and typedefs[fn:3]:
+
+#+begin_src cpp
+using value_type = Type;
+using reference = value_type&;
+using pointer = value_type*;
+using difference_type = std::ptrdiff_t;
+using iterator_category = std::random_access_iterator_tag;
+// using iterator_concept = /*...*/;
+
+reference operator*();
+// pointer operator->();
+reference operator[](std::size_t index);
+
+iterator& operator++();
+iterator operator++(int);
+iterator& operator--();
+iterator operator--(int);
+iterator& operator+=(const difference_type other);
+iterator& operator-=(const difference_type other);
+iterator operator+(const difference_type other);
+iterator operator-(const difference_type other);
+difference_type operator-(const iterator& other);
+
+bool operator==(const iterator& other);
+// bool operator!=(const iterator& other);
+// bool operator<(const iterator& other);
+// bool operator>(const iterator& other);
+// bool operator<=(const iterator& other);
+// bool operator>=(const iterator& other);
+#+end_src
+
+Implementing all these functions for each iterator is quite cumbersome and error-prone.
+
+* The ~std::iterator_interface~ proposal
+
+The [[https://wg21.link/p2727r1][~std::iterator_interface~]] proposal tries to reduce the needed
+effort to implement such iterators by generalizing most of the needed
+functionality.
+
+TODO: check the current status of the proposal, and show an own implementation
+
+* References
+
+** Blogs
+
+- [[https://vector-of-bool.github.io/][vector-of-bool]]: [[https://vector-of-bool.github.io/2020/06/13/cpp20-iter-facade.html][An ~iterator_facade~ in C++20]]
+
+** Paper
+
+- P2727: [[https://wg21.link/p2727r1][~std::iterator_interface~]]
+
+** Videos
+
+- Zach Lain: CppCon 2020 [[https://youtu.be/JByCzWaGxhE][Making Iterators, Views and Containers Easier to Write with ~Boost.STLInterfaces~]]
+
+** Code
+
+- [[https://github.com/boostorg/stl_interfaces][Boost.STLInterfaces]] base implementation for ~iterator_interface~
+
+[fn:1] This definition is based on the classic [[https://en.wikipedia.org/wiki/Design_Patterns][GoF design patterns]] book
+[fn:2] See the [[https://en.cppreference.com/w/cpp/iterator][cppreference: Iterator Library]]
+[fn:3] The code commented out is not necessary but more or less expected

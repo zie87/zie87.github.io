@@ -1,0 +1,48 @@
+#+title: Loki Revisit: Introduction
+#+date: 2024-06-22 14:15:00
+#+categories: C++, Loki Revisit
+#+keywords: c++, meta programming, policy-based design, classic, modern, design pattern
+
+#+begin_warning
+Nearly finished, but part 1 of the series is not finished yet.
+#+end_warning
+
+In early 2024, [[https://www.cppdepend.com/][CppDepend]] published some blog posts about the [[https://sourceforge.net/projects/loki-lib/][Loki]] library and [[https://cppdepend.com/blog/c-contest-to-promote-the-new-c-standards/][initiated a challenge]] to modernize it. Inspired by this initiative, I want to revisit [[https://sourceforge.net/projects/loki-lib/][Loki]] and explore its potential in today's C++ landscape. Welcome to a new series where we delve into the nuances of this remarkable library.
+
+#+begin_info
+Content of this series:
+- [[file:loki-intro.org][Part 0: Introduction]]
+- [[file:loki-policy.org][Part 1: Policy-Based Class Design]]
+#+end_info
+
+* What is Loki?
+
+[[https://sourceforge.net/projects/loki-lib/][Loki]] is a C++ library, developed by [[http://erdani.org/index.html][Andrei Alexandrescu]], which accompanies his book [[https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design][/Modern C++ Design/]]. This book was published in 2001 and influenced C++ developers to this day. The book helped to popularize [[https://en.wikipedia.org/wiki/Template_metaprogramming][template metaprogramming]] and also brought attention to a lot of [[https://en.wikibooks.org/wiki/More_C%2B%2B_Idioms][idioms]].
+
+The book and library provide a unique take on the classic [[https://en.wikipedia.org/wiki/Design_Patterns][design patterns]] using a /policy-based class design/. This design makes [[https://sourceforge.net/projects/loki-lib/][Loki]] different from most libraries; the library is highly configurable and has minimal assumptions about the environment it is used in. This flexibility allows using [[https://sourceforge.net/projects/loki-lib/][Loki]] in nearly every domain and under every constraint.
+
+This library and the patterns it used influenced the development of [[https://www.boost.org/][Boost]] and the newer C++ standards (C++11 and upwards). A lot of the functionalities [[https://sourceforge.net/projects/loki-lib/][Loki]] provides were added to [[https://www.boost.org/][Boost]] (e.g., function objects, scope guards, type traits) and are now part of the STL.
+
+With the standardization of C++11, the development of [[https://sourceforge.net/projects/loki-lib/][Loki]] stopped. There has been no active development of [[https://sourceforge.net/projects/loki-lib/][Loki]] since 2009, and the library does not build anymore out of the box with the current C++ standards.
+
+* About this series
+
+Over two decades after the first release of [[https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design][/Modern C++ Design/]], I'm still fascinated by the book and the [[https://sourceforge.net/projects/loki-lib/][Loki library]]. I learned a lot by reading the code of this particular project. C++ has changed since 2001, and many of the limitations of the early standards have been lifted. The language now has support for [[https://en.cppreference.com/w/cpp/header/type_traits][type traits]] in the STL, and [[https://en.cppreference.com/w/cpp/language/parameter_pack][variadic templates]] can be used instead of /type lists/. Also, [[https://en.wikipedia.org/wiki/Template_metaprogramming][template metaprogramming]] now has support from language features like [[https://en.cppreference.com/w/cpp/language/constexpr][~constexpr~]], [[https://en.cppreference.com/w/cpp/language/consteval][~consteval~]], and [[https://en.cppreference.com/w/cpp/language/constinit][~constinit~]]. Since C++20, we can define policies as [[https://en.cppreference.com/w/cpp/language/constraints][~concepts~]].
+
+The evolution of the language raises the question: /How could Loki now look like?/ In this series, we want to answer this question by revisiting [[https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design][/Modern C++ Design/]] and reimplementing parts of [[https://sourceforge.net/projects/loki-lib/][Loki]] with [[https://en.cppreference.com/w/cpp/23][C++23]]. We will explore the original implementation and discuss the historical context of this time by looking into additional articles and publications about C++, together with ancient releases of libraries at this time, such as [[https://www.boost.org/][Boost]]. We will do so by following the structure of [[https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design][/Modern C++ Design/]], so stay tuned for our deep dive into [[file:loki-policy.org][Policy-Based Class Design]], the first chapter of this journey.
+
+* References
+
+** Books
+
+- [[http://erdani.org/index.html][Andrei Alexandrescu]]: [[https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design][/Modern C++ Design - Generic Programming and Design Pattern Applied/ (2001)]]
+
+** Blogs
+
+- [[https://www.cppdepend.com/][CppDepend]]: [[https://cppdepend.com/blog/modern-cpp-design-learn-with-loki-library/][/Modern C++ Design: Learn with Loki Library/]]
+- [[https://www.cppdepend.com/][CppDepend]]: [[https://cppdepend.com/blog/loki-the-best-c-library-to-learn-design-patterns-lets-modernize-it/][/Loki: The Premier C++ Library for Mastering Design Patterns/]]
+- [[https://www.cppdepend.com/][CppDepend]]: [[https://cppdepend.com/blog/c-contest-to-promote-the-new-c-standards/][/The Modern C++ Challenge/]]
+
+** Code
+
+- [[https://sourceforge.net/projects/loki-lib/][Loki]] ([[https://web.archive.org/web/20210211234705/http://loki-lib.sourceforge.net/][wayback]]): [[https://github.com/zie87/loki-lib][github fork]]

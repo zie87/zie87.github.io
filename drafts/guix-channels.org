@@ -1,0 +1,59 @@
+#+title: GNU Guix: Setup a Channel
+#+date: 2024-03-30 14:00:00
+#+categories: Guix
+#+keywords: guix, gnu, functional, scheme, guile
+
+#+begin_warning
+These are notes, not a finished text. The steps are there, but the explanations are missing.
+#+end_warning
+
+* Create a channel
+
+Manual: [[https://guix.gnu.org/en/manual/devel/en/guix.html#Creating-a-Channel][Creating a Channel]]
+
+* Package modules in a sub-directory
+
+Manual: [[https://guix.gnu.org/en/manual/devel/en/guix.html#Package-Modules-in-a-Sub_002ddirectory][Package Modules in a Sub-directory]]
+
+File ~.guix-channel~:
+
+#+begin_src scheme
+(channel
+ (version 0)
+ (directory "homebrew")
+ (url "https://codeberg.org/zie87/guix-homebrew"))
+#+end_src
+
+* Export the signing key
+
+#+begin_src bash
+gpg --export -a --output zie87-EF799E04.key DA7EFDB0EF799E04
+gpg --list-secret-keys --keyid-format=long
+gpg --list-secret-keys --keyid-format=long --with-fingerprint
+#+end_src
+
+* Authorize the key
+
+Manual: [[https://guix.gnu.org/en/manual/devel/en/guix.html#Specifying-Channel-Authorizations][Specifying Channel Authorizations]]
+
+File ~.guix-authorizations~:
+
+#+begin_src scheme
+(authorizations
+ (version 0)
+ (("B465 5185 3F34 E63B B9F6  51E3 DA7E FDB0 EF79 9E04"
+   (name "zie87"))))
+#+end_src
+
+* Authenticate the channel
+
+Manual: [[https://guix.gnu.org/en/manual/devel/en/guix.html#Invoking-guix-git-authenticate][~guix git authenticate~]]
+
+TODO: channel introduction, and how others add the channel to their ~channels.scm~
+
+* References
+
+** Blogs
+
+- guix: [[https://guix.gnu.org/en/blog/2024/authenticate-your-git-checkouts][Authenticate your Git checkouts!]]
+- aalonso: [[https://aalonso.dev/blog/2022/how-to-generate-gpg-keys-sign-commits-and-export-keys-to-another-machine][GPG + Git basics: How to generate keys, sign commits, and export keys to another machine]]

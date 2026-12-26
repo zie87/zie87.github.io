@@ -1,0 +1,77 @@
+#+title: Loki Revisit: Policy-Based Class Design
+#+date: 2024-06-22 14:55:00
+#+categories: C++, Loki Revisit
+#+keywords: c++, meta programming, policy-based design, traits, classic, modern, design pattern
+
+#+begin_warning
+This draft describes the problem, but stops before the solution: policies are not explained yet.
+#+end_warning
+
+In the year 2000 [[http://erdani.org/index.html][Andrei Alexandrescu]] published a paper with the title: [[https://web.archive.org/web/20230421092556/erdani.org/publications/xp2000.pdf][/The Design Is In The Code: Enhanced Reuse Techniques in C++/]]. In this paper [[http://erdani.org/index.html][Andrei Alexandrescu]] describes a new approach for design that combines generic programming with object-oriented techniques: the /policy-based class design/. The design idea presented in this paper is the foundation of many of the implementations in [[https://sourceforge.net/projects/loki-lib/][Loki]] and will be the topic of this post. Welcome to the first part in the series /Loki Revisit/.
+
+#+begin_info
+Content of this series:
+- [[file:loki-intro.org][Part 0: Introduction]]
+- [[file:loki-policy.org][Part 1: Policy-Based Class Design]]
+#+end_info
+
+* Problems of software design
+
+[[http://erdani.org/index.html][Andrei Alexandrescu]] highlights in the paper /The Design is In The Code/ a common problem:
+
+#+begin_quote
+[...] sometimes the ideas underlying a piece of code, like a design pattern, get lost in the avalanche of details, context-related idiosyncrasies, and tweaks that the code has to provide to ensure proper functionality
+#+end_quote
+
+Most of us have seen code, where the underlying idea was obfuscated by the implementation details surrounding it. Often the idea is rooted in an abstract concept like a design pattern or a container type. To avoid this issue we try to reflect the idea in names, so we come up with class names like ~sound_manager_singleton~, ~uart_offload_ringbuffer~ or ~weather_observable~. With this approach, our names emphasize the used technology, not what the class does.
+
+The cartoon [[https://bonkersworld.net/object-world][Object World]] by Bonkers World shows what the world looks like with such names.
+
+If we bind technology with the name of a specific class we have a hard time when we refactor. If you name your class after the used container and you now want to change this container, you also need to rename the class and with it all usages of the class name. What we really want is to have a name which describes the purpose of the class and an implementation which shows directly the design idea, like:
+
+#+begin_src cpp
+using offload_buffer = ring_buffer<typename uart::value_type>;
+#+end_src
+
+But how do implementation details fit in? Let us look for example at a [[https://en.wikipedia.org/wiki/Circular_buffer][ring buffer]]. It is easy to imagine an interface for a [[https://en.wikipedia.org/wiki/Circular_buffer][ring buffer]], but when you start to implement it you need to make a lot of decisions like:
+
+- What happens on an out of bounds access?
+- Can the buffer grow or should it overwrite?
+- Should it support multi threading?
+- Should the memory be allocated on the heap or on the stack?
+
+Every answer to these questions has a tradeoff. If you make heap allocations it cannot be used in some embedded devices, if you signal errors with exceptions you cannot use it in environments where exceptions are forbidden like for example in hard realtime environments, and so on.
+
+#+begin_info
+In 2023, Andreas Reischuck presented a talk for the [[https://embo.io/][/emBO++ conference/]], called [[https://youtu.be/9DB9i8_aHG4][/Accidental Struggle by Example of Ringbuffers/]], where he described, how a [[https://en.wikipedia.org/wiki/Circular_buffer][ring buffer]] implementation needed to change over time to fulfill different use cases. The talk described a journey where a simple design mutated to a /Do-It-All Interface/, which initiated a complete redesign.
+#+end_info
+
+So what we want to do is:
+- show the relation between an abstract idea and the concrete realization
+- isolate the idea from implementation details, without restricting the usage
+
+TODO: introduce policies, and show the solution with the ring buffer
+
+* References
+
+** Books
+
+- [[http://erdani.org/index.html][Andrei Alexandrescu]]: [[https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design][/Modern C++ Design - Generic Programming and Design Pattern Applied/]] (2001)
+- David Vandervoorde, Nicolai M. Josuttis: /C++ Templates - The Complete Guide/ (1st Edition 2003)
+- David Vandervoorde, Nicolai M. Josuttis, Douglas Gregor:  /C++ Templates - The Complete Guide/ (2nd Edition 2018)
+- Klaus Iglberger, /C++ Software Design - Design Principles and Pattern for High-Quality Software/ (2022)
+- Fedor G. Pikus, /Hands-On Design Patterns with C++/ (2019)
+- Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides: [[https://en.wikipedia.org/wiki/Design_Patterns][/Design Patterns - Elements of Reusable Object-Oriented Software/]] (1994)
+
+** Papers
+
+- [[http://erdani.org/index.html][Andrei Alexandrescu]],  [[https://web.archive.org/web/20230421092556/erdani.org/publications/xp2000.pdf][/The Design Is In The Code: Enhanced Reuse Techniques in C++/ (2000)]]
+
+** Videos
+
+- Andreas Reischuck: emBO++ 2023 [[https://youtu.be/9DB9i8_aHG4]["Accidental Struggle by Example of Ringbuffers"]]
+- Goran Arandjelović: Meeting C++ 2018 [[https://youtu.be/fauJG1WEDUM]["Policy-based design in C++20"]]
+
+** Code
+
+- [[https://sourceforge.net/projects/loki-lib/][Loki]] ([[https://web.archive.org/web/20210211234705/http://loki-lib.sourceforge.net/][wayback]]): [[https://github.com/zie87/loki-lib][github fork]]

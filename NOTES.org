@@ -1,0 +1,526 @@
+#+title: Notes and Ideas
+
+Ideas and links from the old ~drafts~ branch, which are not drafts yet. The
+notes are from 2023 and 2024, so links and proposals may be outdated. This file
+is not part of the site.
+
+* Post ideas
+
+** GNU Guix: setup podman
+
+#+begin_src text
+podman pull docker.io/zephyrprojectrtos/zephyr-build:latest
+Error: open /etc/containers/policy.json: no such file or directory
+#+end_src
+
+#+begin_src text
+WARN[0000] "/" is not a shared mount, this could cause issues or missing mounts with rootless containers
+ERRO[0000] cannot find UID/GID for user zie: open /etc/subuid: no such file or directory - check rootless mode in man pages.
+WARN[0000] Using rootless single mapping into the namespace. This might break some images. Check /etc/subuid and /etc/subgid for adding sub*ids if not using a network user
+
+Error: copying system image from manifest list: writing blob: adding layer with blob "sha256:29202e855b2021a2d7f92800619ed5f5e8ac402e267cfbb3d29a791feb13c1ee": ApplyLayer stdout:  stderr: potentially insufficient UIDs or GIDs available in user namespace (requested 0:42 for /etc/gshadow): Check /etc/subuid and /etc/subgid if configured locally and run podman-system-migrate: lchown /etc/gshadow: invalid argument exit status 1
+#+end_src
+
+- [[https://www.reddit.com/r/GUIX/comments/13tudtn/getting_podman_working_with_rootless_containers/][reddit: Getting podman working with rootless containers]]
+  - [[https://github.com/alam0rt/guix-config/blob/main/saml/system/config.scm][system config]]
+  - [[https://github.com/alam0rt/guix-config/blob/main/saml/home/home-configuration.scm][home config]]
+
+- Goose and Quill: [[https://gooseandquill.blog/posts/install-rootless-podman-on-guix.html][Podman in Theory and Practice]]
+- [[https://podman.io/][Podman]], [[https://buildah.io/][Buildah]]
+
+** GNU Guix: homebrew toolchain (Nintendo 3DS)
+
+- [[https://guix.gnu.org/en/blog/2023/building-toolchains-with-guix/][Building Toolchains with Guix]]
+  - [[https://gnucode.me/building-toolchains-with-guix.html][GNUcode]]
+  - [[https://github.com/paperclip4465/guix-zephyr][guix-zephyr]]
+  - [[https://github.com/paperclip4465/k64f-temp-firmware][k64f-temp-firmware]]
+
+- [[https://crosstool-ng.github.io/docs/toolchain-construction/][How a toolchain is constructed]]
+
+- [[https://www.copetti.org/writings/consoles/nintendo-3ds][Nintendo 3DS Architecture]]
+- [[https://lioncash.github.io/ARMBook/index.html][Nintendo 3DS ARM Documentation]]
+
+- [[https://github.com/devkitPro/devkitarm-rules][devkitarm-rules]]
+- [[https://github.com/devkitPro/devkitarm-crtls][devkitarm-crtls]]
+
+- [[https://github.com/devkitPro/3dstools][3dstools]]
+- [[https://github.com/devkitPro/libctru][libctru]]
+
+- [[https://lime3ds.github.io/][Lime3DS]]
+
+- [[https://3ds.hacks.guide/][3DS Hacks Guide]]
+- [[https://github.com/xem/3DShomebrew][3DS Homebrew]]
+
+** GNU Guix: a home for Neovim
+
+- home service setup
+- LSP
+- formatter (conform)
+- linter (nvim-lint)
+- DAP ([[https://microsoft.github.io/debug-adapter-protocol/][protocol]], [[https://sourceware.org/gdb/current/onlinedocs/gdb.html/Debugger-Adapter-Protocol.html][GDB support]])
+
+*** vim motions / breaking habits
+
+- [[http://vimcasts.org/blog/2013/02/habit-breaking-habit-making/][Habit breaking, habit making]]
+- [[https://www.mailslurp.com/blog/vim-hard-mode/][VIM hard mode (disable backspace and arrows)]]
+- plugins:
+  - [[https://github.com/wikitopian/hardmode][hardmode]]
+  - [[https://github.com/takac/vim-hardtime][vim-hardtime]]
+  - [[https://github.com/m4xshen/hardtime.nvim][hardtime.nvim]]
+
+*** Blogs
+
+- ~lsp-zero.nvim~: [[https://lsp-zero.netlify.app/v3.x/blog/you-might-not-need-lsp-zero.html][You might not need lsp-zero]]
+- Heiker Curiel: [[https://vonheikemen.github.io/devlog/tools/neovim-lsp-client-guide/][A guide on Neovim's LSP client]]
+- Andreas Schneider: [[https://blog.cryptomilk.org/2024/01/02/neovim-dap-and-gdb-14-1/][neovim, dap and gdb 14.1]] ([[https://git.cryptomilk.org/users/asn/dotfiles.git/tree/dot_config/nvim][dotfiles]])
+
+*** Distributions
+
+- [[https://github.com/nvim-lua/kickstart.nvim][~kickstart.nvim~]] :: A launch point for your personal nvim configuration
+
+- [[https://www.lunarvim.org/][LunarVim]] :: An IDE layer for Neovim with sane defaults. Completely free and community driven.
+
+- [[https://github.com/nyoom-engineering/nyoom.nvim][~Nyoom.nvim~]] :: A Neovim framework and doom emacs alternative for the stubborn martian hacker. Powered by fennel and the oxocarbon theme
+
+** GNU Guix: setup river
+
+*** Theming
+
+- [[https://wiki.archlinux.org/title/Uniform_look_for_Qt_and_GTK_applications][Uniform look for Qt and GTK application]]
+- [[https://wiki.archlinux.org/title/GTK][GTK]]
+
+** Understanding device tree
+
+- Thomas Petazzoni: [[https://youtu.be/m_NyYEBxfn8]["Device Tree for Dummies"]]
+- Thomas Petazzoni: [[https://youtu.be/Nz6aBffv-Ek]["Device Tree: hardware description for everybody"]]
+
+** Zig
+
+- Andrew Kelly: [[https://youtu.be/Gv2I7qTux7g][The Road to Zig 1.0]]
+
+** CRTP: Curiously Recurring Template Pattern
+
+CRTP is a C++ idiom, where a class/struct (~my_struct~) derives from a class
+template (~template_base~) instantiation using itself as a template parameter.
+
+#+begin_src cpp
+template <typename DERIVED_T>
+struct template_base {
+  using derived_type = DERIVED_T;
+
+private:
+  derived_type& derived() noexcept {
+    return static_cast<derived_type&>(*this);
+  }
+
+  const derived_type& derived() const noexcept {
+    return static_cast<const derived_type&>(*this);
+  }
+};
+
+struct my_struct : template_base<my_struct> {};
+#+end_src
+
+The inheritance makes the casts in line 7 and 11 safe and allows extending
+the interface of ~my_struct~ based on the implementations in ~template_base~.
+
+Jason Turner: C++ Weekly 259 [[https://youtu.be/ZQ-8laAr9Dg]["CRTP: What It Is, Some History and Some Uses"]]
+
+** Loki Revisit: notes for the series
+
+The drafts are ~drafts/loki-intro.org~ and ~drafts/loki-policy.org~.
+
+- 2021: 20 years after "Modern C++ Design"
+- C++ changed over time:
+  - metaprogramming has common ground
+  - type traits in the STL (since C++11)
+  - variadic templates (since C++11)
+  - ~constexpr~ (since C++11/14), ~constinit~ and ~consteval~ (since C++20)
+  - concepts (since C++20)
+- Question: /How would Loki now look like?/
+
+- [[https://www.iso.org/standard/25845.html][ISO/IEC 14882:1998 Programming languages — C++]]
+    - TODO: overview of the C++ evolution
+
+- history of metaprogramming loki, boost::mpl, boost::type_traits
+
+- Boost
+    - [[https://github.com/boostorg/type_traits/blob/boost-1.16.1/include/boost/detail/type_traits.hpp][type_traits Boost 1.16.1]]
+    - [[https://github.com/boostorg/type_traits/tree/boost-1.34.0/include/boost/type_traits/detail][type_traits Boost 1.34.0]]
+
+- libs:
+    - [[http://loki-lib.sourceforge.net/][loki]]
+    - [[https://github.com/boostorg/mpl][boost::mpl]]
+    - [[https://github.com/boostorg/fusion][boost::fusion]]
+    - [[https://github.com/boostorg/hana][boost::hana]]
+    - [[https://github.com/ETLCPP/etl][etl]]
+
+* Project robot
+
+** Osoyoo
+
+- [ ] [[https://osoyoo.com/2017/08/06/osoyoo-robot-car-diy-introduction/][OSOYOO Robot Car Starter Kit Tutorial]] ([[https://web.archive.org/web/20230401131407/https://osoyoo.com/2017/08/06/osoyoo-robot-car-diy-introduction/][wayback]])
+
+** Datasheets
+
+- [ ] [[https://www.st.com/en/motor-drivers/l298.html][L298: Dual full-bridge driver]]
+- [ ] [[http://eeshop.unl.edu/pdf/VS1838-Infrared-Receiver-datasheet.pdf][TL1838 Infrared Receiver Datasheet]]
+
+* Patterns for embedded programming
+
+- [x] Michael Caisse: C++Now 2018 [[https://youtu.be/c9Xt6Me3mJ4]["Modern C++ in Embedded Systems"]]
+  - vendor tools and dev boards reduce the TTHW (Time to "hello world")
+  - How to make it work:
+    - use standard tools (GCC, CMake etc.)
+    - configure the libaries:
+      - reset operation
+      - memory layouts
+      - start-up needs
+      - peripherial needs
+      - language needs ASM, C, C++
+    - create the linker script and define it in the build system
+    - create startup code (ASM, C)
+    - load to flash (write the bootloader)
+  - zero cost abstraction:
+    - inline functions don´t look the code we wrote
+    - const can allow the compiler to optimize LOCs away
+    - static polymorphism and devirtualization inline and simplify result
+    - results can change with each debug and optimization flag
+  - ROOM-Ports: via compile time bindings:
+    - bind ports at compile time / run time
+    - compile time checks (eg.: via types)
+    - policies at "controller"
+    - bind ports to hardware
+  - create a ~C++~ test to ensure the language features work on the hardware
+
+- [x] Michael Caisse: CppCon 2021 [[https://youtu.be/Ototzy-nP4M]["Using C Libraries in your Modern C++ Embedded Project "]]
+  - overloads: wrap into ~extern "c"~ functions
+  - /ideas/:
+    - scratch out the code (throw away over over engineering)
+    - "higher" level hardware abstraction
+    - statemachine handles to main loop events
+
+- [x] Steve Bush: CppCon 2022 [[https://youtu.be/6pXhQ28FVlU]["C++ Patterns to Make Embedded Programming More Productive"]] ([[https://github.com/sgbush/cppcon2022][code]])
+  1. use functors to hide gpio operations
+  1. generate lookup tables via constexpr functions
+  1. use constexpr user defined literals for data creation or conversion
+  1. define own streams and use the stream operator
+  1. use own (area) allocators to enable ~std::vector~, ~std::dequeue~, etc.
+  1. unlock ~std::chrono~ via overwriting ~std::clock::now()~
+  1. unlock ~std::random~ via writting an own random device
+
+- [x] Dan Saks: Meeting Embedded 2018 [[https://youtu.be/3VtGCPIoBfs]["Writing better embedded Software"]]
+  - C++ intro for embedded
+
+- [x] Wouter van Ooijen: Meeting C++ 2014 [[https://youtu.be/k8sRQMx2qUw]["Objects? No Thanks!"]]
+  - /idea/: use templates as abstraction, based on static objects with template parameters for the configuration
+  - static objects: ~init()~ is necessary, because construction time is not defined
+  - static type conversions for pins: generic pin type will be converted via template to input or output pin
+  - template conversions to provide decorator functionalities
+  - [[https://www.embedded.com/objects-no-thanks-using-c-effectively-on-small-systems/][Blog: Objects? No, thanks!]]
+  - [[https://github.com/wovo/talk-gpio-abstractions/tree/master][Code: talk gpio abstraction]]
+  - [[https://github.com/wovo/hwcpp][Code: hwcpp]]
+  - [[https://github.com/wovo/godafoss2][Code: godafoss2]]
+  - [[https://github.com/wovo/hwlib][Code: hwlib (OO)]] ([[https://github.com/wovo/hwlib-examples/tree/master][examples]])
+
+- [x] Wouter van Ooijen: ACCU 2019 [[https://youtu.be/ArRuPzN7JXs]["Better embedded library interfaces with modern C++"]]
+  - use the right int type (signed/unsigned, fast, least)
+  - template interface and cost of alternatives
+  - concepts to constrain templates
+
+- [x] Odin Holmes: CppNow 2018 [[https://youtu.be/wWZi_wPyVvs]["C++ Mixins: Customization Through Compile Time Composition"]]
+  - mixin composition:
+    - composition: object which contains a valid set of mixins
+    - interface mixins: add to the public interface of the composed objects
+    - Implementation mixins: apply private implementation details
+
+  #+begin_src cpp
+  auto thing = mixin::compose(
+    mixin::interface<bells, whistles>,
+    guts{haggis},
+    more_guts
+    my_allocator{arena});
+
+  thing.ring();
+  #+end_src
+
+  #+begin_src cpp
+  // interface mixin
+  template<typename T>
+  struct bells : T {
+    void ring();
+  };
+  // anything in the public interface of the mixin will be added in the public interface of the composition
+  #+end_src
+
+  #+begin_src cpp
+  // Implementation mixin
+  struct guts {};
+  // non special requierements
+  #+end_src
+
+  - abilities: combines syntactic and semantic requierements to combine interface and Implementation mixins
+
+  #+begin_src cpp
+  // abilities
+  template <typename T>
+  struct bells : T {
+    void ring() {
+      for_each(this, ability<ringable>. [](auto& a) {a.ring()});
+    }
+  };
+  // associate abilities
+  using guts = make_mixin<guts_impl, rinagble, magic_forg_power, allocator_use_capable>;
+  #+end_src
+
+  - requirements: defined by the use
+
+  #+begin_src cpp
+  // return type of mixin::compose
+
+  template<typename... Ts>
+  class composition : public call<detail::make_base<composition<Ts...>>, Ts...> {
+    std::tuple<Ts...> data;
+  };
+  #+end_src
+
+  #+begin_src cpp
+  // for_each (encapsulation)
+  template <typename T, typename A,typename L>
+  void for_each(access<T>* p, A, L l) {
+    auto& data = p->get_data();
+    // magic
+  }
+  #+end_src
+
+  #+begin_src cpp
+  // inter implementation mixin access
+  template <typename T>
+  struct bells : T {
+    void ring() {
+      for_each(this, ability<ringable>. [a = access_to(this)](auto& m) {m.ring(a)});
+    }
+  };
+  #+end_src
+
+  #+begin_src cpp
+  template<typename... Ts>
+  class composition : public call<detail::make_base<composition<Ts...>>, Ts...> {
+    /*...*/
+  public:
+    composition(std::tuple<Ts...>&& d) : data{std::move(d)} {
+      for_each(this, ability<requires_init_and_destruct>, detail::call_init(this));
+    }
+    ~composition() : data{std::move(d)} {
+      for_each(this, ability<requires_init_and_destruct>, detail::call_destruct(this));
+    }
+  };
+  #+end_src
+
+  #+begin_src cpp
+  // dynamic mixins (passing a meta clousure aka factory)
+  using guts = make_dynamic_mixin<fixed_buffer_factory, allocator>;
+
+  template<typename... Ts>
+  class composition : public call<detail::make_base<composition<Ts...>>, Ts...> {
+    // store a tuple of meta functions
+    std::tuple<call<Ts, Ts...> ...> data;
+  };
+  #+end_src
+
+  #+begin_src cpp
+  template<typename B>
+  struct widget_interface : B {
+
+    template<typename E>
+    auto dispatch_event(E& e) {
+      return for_each(this, ability<widget_event_subscribe>, gather<E>,
+        [a = access_to(this), &](auto& m) { m_dispatch_event(e,a);});
+    }
+
+    template<typename E, typename A>
+    auto dispatch_event(E& e, A a) {
+      return for_each(this, ability<widget_event_subscribe>, gather<E>,
+        [&](auto& m) { m_dispatch_event(e,a);});
+    }
+
+  };
+  #+end_src
+
+- [x] Odin Holmes: CppCon 2017 [[https://youtu.be/tNXyNa6kf4k]["Agent based class design"]]
+  - extend policy based class design to agent based class design -> "build like legos"
+
+- [x] Odin Holmes: CppNow 2019 [[https://youtu.be/J0jwUEyrvQM]["Tacit DSL All the Thing"]]
+  - [[https://github.com/odinthenerd/tmp][code]]
+  - functional dsl on top of ranges ?
+  - DSL to write state machines
+
+- [x] Mike Ritchie CppCon 2017 [[https://youtu.be/XuHlDtWYeD8]["Microcontrollers in Micro-increments.."]]
+  - TDD for embedded development
+  - TDD Setup: host only fullblown: [[https://github.com/catchorg/Catch2][catch2]], [[https://github.com/rollbear/trompeloeil][trompeloeil]], [[https://github.com/meekrosoft/fff][fff]]
+  - Test-On-Target: [[http://www.throwtheswitch.org/unity][unity]], SEGGER Tools
+    - as verification/integration tests
+  - CI Build
+
+#+begin_src text
+checkout -> Unit Tests <debug, release>
+         -> code coverage
+         -> sanitizers <address, memory, ub>
+         -> quality checks <tidy, static_analyzer>
+         -> target test build
+         -> test on target <logger, timeout>
+         -> verify target test
+         -> target build <debug, release, (release + debug info), release minsize>
+         -> archive artifacts
+         -> target deploy
+#+end_src
+  - Buildtools: docker, jenkins, cmake, git
+  - [[https://evolvedhq.github.io/kata/][washing machine kata]]
+  - the notes about fake memory for tests are in [[file:drafts/memory-mapped-devices.org][the draft about memory-mapped devices]]
+
+- [ ] Gasper Azman: CppNow 2019 [[https://youtu.be/WbW8A5QXn5I]["Points of Order in C++20"]]
+- [x] Gasper Azman: C++London 2020 [[https://youtu.be/T_bijOA1jts]["~tag_invoke~ - An Actually Good Way to Do Customization Points"]]
+- [x] Michael Wong - CppCon 2020 [[https://youtu.be/885TI3jnB7g]["Modern Software Needs Embedded Modern C++ Programming"]]
+- [x] Luke Valenty - CppNow 2022 [[https://youtu.be/Dt0vx-7e_B0]["Embedded Logging Case Study: From C to Shining C++"]]
+  - map log messages to integer ids (string hashes)
+  - meta programming: create strings at compile time and store ids
+  - [[https://github.com/intel/compile-time-init-build][compile-time-init]] [[https://github.com/MIPI-Alliance/public-mipi-sys-t][MIPI System Software Trace]]
+
+#+begin_src cpp
+template <typename CharT, CharT... chars>
+struct string_constant {
+  constexpr static CharT storage[sizeof...(chars)]{chars...};
+
+  using sv_t = std::basic_string_view<CharT>;
+  constexpr static sv_t value{storage, sizeof...(chars)};
+
+  constexpr operator sv_t() const noexcept { return value; }
+  constexpr sv_t operator()() const noexcept { return value; }
+
+  /*...*/
+};
+#+end_src
+
+* Link collection
+
+** Embedded Artistry
+
+- [ ] [[https://embeddedartistry.com/lesson/the-most-common-way-of-building-embedded-software-makes-it-difficult-to-respond-to-change/][The Most Common Way to Build Embedded Software Makes it Difficult to Respond to Change]]
+- [ ] [[https://embeddedartistry.com/blog/2018/08/06/musings-on-tight-coupling-between-firmware-and-hardware/][Musings on Tight Coupling Between Firmware and Hardware]]
+
+** Low Level
+
+- [ ] [[http://www.ganssle.com/debouncing.htm][Blog: A Guide to Debouncing, or, How to Debounce a Contact in Two Easy Pages, by Jack Ganssle]]
+- [ ] [[https://embeddedgurus.com/state-space/2014/02/are-we-shooting-ourselves-in-the-foot-with-stack-overflow/][Blog: Are We Shooting Ourselves in the Foot with Stack Overflow?]]
+
+*** bare metal
+
+- [ ] [[https://www.embedded.com/building-bare-metal-arm-systems-with-gnu-part-1-getting-started/][Blog: Building Bare-Metal ARM Systems with GNU]]
+- [ ] [[https://www.state-machine.com/doc/Building_bare-metal_ARM_with_GNU.pdf][Book: Building Bare-Metal ARM Systems with GNU]]
+- [ ] [[https://www.state-machine.com/video-course][Course: Modern Embedded Systems Programming]]
+  - [ ] [[https://www.youtube.com/playlist?list=PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM][Youtube Playlist]]
+  - [ ] [[https://github.com/QuantumLeaps/modern-embedded-programming-course][Github Code]]
+- [ ] [[https://mcuoneclipse.com/2014/10/06/putting-code-of-files-into-special-section-with-the-gnu-linker/][Blog: Putting Code of Files into Special Section with the GNU Linker]]
+- [ ] [[https://balau82.wordpress.com/2010/02/28/hello-world-for-bare-metal-arm-using-qemu/][Blog: Hello world for bare metal ARM using QEMU]]
+- [ ] [[https://maker.pro/arduino/tutorial/introduction-to-bare-metal-programming-for-arduino][Blog: Introduction to Bare-metal Programming for Arduino]]
+
+** Testing
+
+- [ ] [[https://testing-tips.sarvendev.com/#/][Blog: Testing Tips]]
+- [ ] [[https://medium.com/@ikurtulan97/cucumber-vs-robot-framework-a43e68408dcf][Blog: Cucumber vs Robot Framework]]
+- [ ] [[https://robotframework.org/][Robot Framework]]
+- [ ] [[https://cucumber.io/][Cucumber.io]]
+- [ ] [[https://github.com/cucumber/cucumber-cpp][Code: Cucumber-CPP]]
+
+** Threading
+
+*** active objects
+
+- [ ] [[https://www.state-machine.com/doc/Sutter2010a.pdf][Herb Sutter: Prefer Using Active Objects Instead of Naked Threads (2010)]]
+
+*** fibers
+
+- [ ] [[https://graphitemaster.github.io/fibers/][Blog: Fibers, Oh My!]]
+- [ ] [[https://github.com/samuelsadok/fibre-cpp][Code: libfiber]]
+- [ ] [[https://www.romange.com/2018/12/15/introduction-to-fibers-in-c-/][Blog: Introduction to fibers in c++]]
+
+** Papers
+- [ ] C++ Drafts
+  - [ ] [[https://eel.is/c++draft/][WebView]]
+- [ ] Contracts
+  - [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0380r1.pdf][A Contract Design]]
+  - [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0542r5.html][Support for contract based programming in C++]]
+  - [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2659r2.pdf][A Proposal to Publish a Technical Specification for Contracts]]
+  - [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2947r0.pdf][Contracts must avoid disclosing sensitive information]]
+  - [ ] [[https://isocpp.org/files/papers/P2811R7.pdf][Contract-Violation Handlers]]
+  - [ ] [[https://www.reddit.com/r/cpp/comments/cmk7ek/what_happened_to_c20_contracts/][Reddit: What Happened to C++20 Contracts?]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p1684r4.html][mdarray: An Owning Multidimensional Array Analog of mdspan]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p1673r11.html][A free function linear algebra interface based on the BLAS]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p0870r5.html][A proposal for a type trait to detect narrowing conversions]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2727r3.html][~std::iterator_interface~]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p0843r6.html][~static_vector~]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p1144r8.html][~std::is_trivially_relocatable~]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2895r0.html][noncopyable and nonmovable utility classes]]
+- [x] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0127r2.html][Declaring non-type template parameters with auto]]
+- [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2548r1.pdf][~copyable_function~]]
+- [ ] [[https://www.open-std.org/JTC1/SC22/WG21/docs/papers/2022/p2472r2.html][make ~function_ref~ more functional]]
+- [ ] Pattern Matching
+  - [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p1371r3.pdf][Pattern Matching]]
+  - [ ] [[https://github.com/mpark/patterns][Code: MPark.Patterns]]
+  - [ ] [[https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p2392r0.pdf][Pattern matching using is and as]]
+  - [ ] [[https://www.stroustrup.com/OpenPatternMatching.pdf][Open Pattern Matching for C++]]
+  - [ ] [[https://github.com/solodon4/Mach7][Code: Mach7]]
+  - [ ] [[https://github.com/BowenFu/matchit.cpp][Code: match(it)]]
+- [ ] [[https://wg21.link/p0448][A strstream replacement using ~span<charT>~ as buffer]]
+
+** Libraries & Code
+
+- [ ] [[https://code.google.com/archive/p/libfixmath/][libfixmath]]
+- [ ] [[https://github.com/arobenko/embxx][embxx: embedded c++ library]] ([[https://github.com/arobenko/embxx_on_rpi][rpi example]])
+- [ ] [[https://github.com/microsoft/GSL][MS GSL]]
+- [ ] [[https://github.com/WG21-SG14/SG14][WG21-SG14: container]]
+
+*** template libraries
+- [ ] [[https://github.com/ETLCPP/etl][etl: Embedded Template Library]]
+- [ ] Martin Moene (nostd)
+  - [ ] [[https://github.com/gsl-lite/gsl-lite][gsl-lite]]
+  - [ ] [[https://github.com/martinmoene/span-lite][span-lite]]
+  - [ ] [[https://github.com/martinmoene/ring-span-lite][ring-span-lite]]
+  - [ ] [[https://github.com/martinmoene/invoke-lite][invoke-lite]]
+  - [ ] [[https://github.com/martinmoene/type-lite][type-lite]]
+  - [ ] [[https://github.com/martinmoene/status-value-lite][status-value-lite]]
+  - [ ] [[https://github.com/martinmoene/bit-lite][bit-lite]]
+  - [ ] [[https://github.com/martinmoene/byte-lite][byte-lite]]
+  - [ ] [[https://github.com/martinmoene/clamp][clamp]]
+- [ ] [[https://www.boost.org/][Boost]]
+  - [ ] [[https://github.com/boostorg/core][core]]
+  - [ ] [[https://github.com/boostorg/type_traits][type_traits]]
+  - [ ] [[https://github.com/boostorg/iterator][iterator]]
+  - [ ] [[https://github.com/boostorg/chrono][chrono]]
+
+*** stl implementations
+
+- [ ] [[https://github.com/microsoft/STL][MS STL]]
+- [ ] [[https://github.com/llvm/llvm-project][Clang STL (libcxx)]]
+- [ ] [[https://github.com/gcc-mirror/gcc][GCC STL (libc++)]]
+- [ ] [[https://github.com/electronicarts/EASTL][EA STL]]
+
+*** embedded os
+- [ ] ucOS: embedded operating system
+  - [ ] [[https://github.com/weston-embedded/uC-OS2][ucOS2]]
+  - [ ] [[https://github.com/weston-embedded/uC-OS3][ucOS3]]
+- [ ] [[http://micro-os-plus.github.io/][MicroOS Plus]]
+  - [ ] [[https://github.com/micro-os-plus/micro-os-plus-iii][micro-os-plus-iii]]
+  - [ ] [[https://micro-os-plus.github.io/user-manual/threads/][Blog: Threads]]
+- [ ] [[https://github.com/colin-walls/NUSE][Nucleus SE]] ([[https://github.com/zie87/NUSE][fork]])
+- [ ] [[https://github.com/ARMmbed/mbed-os][arm mbed os]]
+- [ ] [[https://gitlab.com/cppos1/cppos/][C++OS]]
+
+*** arinc653
+
+- [ ] [[https://github.com/pok-kernel/pok][POK kernel. Safe and secure for safety-critical systems]]
+- [ ] [[https://github.com/hatrx/ESS7_project][Open653]] ([[https://github.com/zie87/Open653][fork]])
+
+** Tools
+
+- [ ] [[https://cpulator.01xz.net][Cpulator: Cpu Simulator]]

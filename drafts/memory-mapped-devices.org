@@ -1,0 +1,116 @@
+#+title: Memory-Mapped Devices as Objects
+#+date: 2023-10-08 12:00:00
+#+categories: Embedded
+#+keywords: c++, embedded, memory-mapped, testing
+
+#+begin_warning
+These are notes from three talks, not a finished text. Title, date and category are placeholders. The first title idea is taken from the talk by Dan Saks.
+#+end_warning
+
+* Map a class onto the registers
+
+- explaination how to map memory
+- volatile and placement new
+
+* One implementation for a family of devices
+
+- devices are almost always *memory-mapped*, so each device register has an address in memory space
+- /idea:/ use a *memory-mapped layout* which is created based on *traits*
+- uses atmega as sample controller
+- *TODO:* try to reimplement the timers explained in the talk
+
+#+begin_src cpp
+using device_register = volatile std::uint32_t;
+
+class Uart {
+public:
+  Uart();
+  /*...*/
+private:
+  device_register ULCON;
+  device_register UCON;
+  device_register USTAT;
+  /*...*/
+};
+
+const void* uart0_addr { reinterpret_cast<void*>(0x03FFD000) };
+const void* uart1_addr { reinterpret_cast<void*>(0x03FFE000) };
+
+Uart& uart0 { *new(uart0_addr) Uart }; // placement new for Uart0
+Uart& uart1 { *new(uart1_addr) Uart }; // placement new for Uart1
+#+end_src
+
+TODO: check the code. Placement new needs a ~void*~, not a ~const void*~.
+
+* Use fake memory for tests
+
+The registers are a plain struct, so a test can place the port on normal memory:
+
+#+begin_src cpp
+using hw_register = uint32_t volatile;
+
+struct gpio_memory_layout {
+    hw_register mode;                       // MODER
+    hw_register output_type;                // OTYPEE
+    hw_register output_speed;               // OSPEEDR
+    hw_register pull_up_down_register;      // PUPDR
+    hw_register input_data;                 // IDR
+    hw_register ouput_data;                 // ODR
+    hw_register bit_set_reset;              // BSRR
+    hw_register locked;                     // LCKR
+    hw_register alternative_function_low;   // AFRL (low word)
+    hw_register alternative_function_high;  // AFRH (high word)
+};
+
+enum class pin_state {
+    set, reset
+};
+
+class port {
+public:
+    void configure(input const& configuration);
+    void configure(output const& configuration);
+    // much detail omitted
+    pin_state read(uint16_t pin) const;
+    void write(uint16_t pin, pin_state state);
+    void toggle_pin(uint16_t pin);
+
+private:
+    gpio_memory_layout memory;
+};
+
+stm32::gpio_memory_layout gpio_memory{.bit_set_reset = 0x0};
+auto gpio_port = new(&gpio_memory) stm32::port;
+
+using register_bits = std::bitset<32u>;
+gpio_port->write(pin_number::pin3, pin_state::reset);
+REQUIRE(register_bits(gpio_memory.bit_set_reset).test(3U));
+#+end_src
+
+On the target, the same class is placed at the real address:
+
+#+begin_src cpp
+void reads_gpio_pin_with_pullup_resistor() {
+  auto& gpio_port = stm32::port::placed_at(GPIOB);
+  stm32::pin_state start_button_state = gpio_port.read(PTOG_START_Pin);
+}
+#+end_src
+
+A test for the code above it can set the input register directly:
+
+#+begin_src cpp
+mocks::mock_washer mock_washer;
+
+stm32::gpio_memory_layout fake_memory{.input_data = 0x0};
+auto& gpio_port = stm32::port::placed_at(&fake_memory);
+/*...*/
+if( gpio_port.read(DOOR_SWITCH_Pin) == stm32::pin_state::set ) {/*...*/}
+#+end_src
+
+* References
+
+** Videos
+
+- Dan Saks: CppCon 2020 [[https://youtu.be/uwzuAGtAEFk]["Memory-Mapped Devices as Objects"]]
+- Ben Saks: CppCon 2021 [[https://youtu.be/EM83l5NZ15c]["Handling a Family of Hardware Devices with a Single Implementation"]]
+- Mike Ritchie CppCon 2017 [[https://youtu.be/XuHlDtWYeD8]["Microcontrollers in Micro-increments.."]]

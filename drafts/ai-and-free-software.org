@@ -1,0 +1,66 @@
+#+title: AI and Free Software
+#+date: 2026-12-26 18:00:00
+#+categories: Free Software
+#+keywords: ai, llm, free software, licenses, reverse engineering
+
+#+begin_warning
+These are notes, not a finished text. Title, category and structure are only placeholders.
+#+end_warning
+
+Possible central question: the same technique can wash away copyleft and also
+free us from proprietary blobs. So when is it acceptable?
+
+* My points
+
+** Technical debt
+
+- LLMs speed things up a lot. This is a real benefit in a fast-paced environment.
+- They do not know what they are talking about. They sound promising and reiterate a lot of facts, which makes them useful, but they lack the nuances.
+- They generate code so fast that a proper review is hard.
+- In the end, humans do not know the code anymore and cannot reason about it without AI. This is technical debt, which will bite us sooner or later.
+
+** License washing
+
+- LLMs ignore the licenses of the code they were trained on. For me, this is a moral dilemma.
+- It works in both directions: from commercial to open source (ArtCraft), and from copyleft to permissive licenses like MIT (MALUS).
+- This is mostly against the spirit of free software.
+
+** Reverse engineering
+
+- RMS said in a talk that proprietary software should only be used in classrooms for reverse engineering.
+- Reverse engineering of closed source hardware blobs is now feasible. This could benefit projects like RBoot and Libreboot.
+
+** Environmental and social costs
+
+I acknowledge that these problems exist, but they are not my main concerns:
+
+- energy, water and other resources used by the data centers
+- living costs next to data centers
+- the chip crisis
+- TODO: find sources, if the post should cover this
+
+* Research
+
+- [[https://malus.sh/][MALUS]] :: "Clean Room as a Service" by Dylan Ayrey and Mike Nolan, presented at FOSDEM 2026. It is satire, but reported to actually work. TODO: confirm that this is the website I remembered.
+
+- [[https://getartcraft.com/][ArtCraft]] :: Open source apps similar to the Adobe products, written with AI and licensed under MIT or Apache-2.0. They are described as clean-room reimplementations. Critics doubt this, but I have found no proof so far. So "disputed" is safer than "license washing".
+
+- [[https://www.gnu.org/education/edu-schools][RMS about schools]] :: The essay allows nonfree software in class only for reverse engineering. TODO: check the exact wording and find the talk.
+
+- [[https://libreboot.org/news/clankers.html][Libreboot's AI policy]] :: From November 2026: "Libreboot is against AI, and will do everything in its power to resist AI." So it should not be presented as a project that wants this kind of help.
+
+- [[https://rboot.org/][RBoot]] :: A coreboot distribution without binary blobs. TODO: check its position on AI.
+
+* Open questions
+
+- Is a clean-room rewrite by an LLM still clean if the original was part of the training data?
+- Is there a moral difference between freeing a proprietary blob and removing copyleft, if the technique is the same?
+- What do I use AI for myself, and where do I draw the line?
+
+* References
+
+- Futurism: [[https://futurism.com/artificial-intelligence/malus-clones-software-copyright][article about MALUS]]
+- Plagiarism Today: [[https://www.plagiarismtoday.com/2026/03/24/cleanroom-as-a-service-ai-washing-copyright/][Cleanroom as a Service: AI-Washing Copyright]]
+- Marks & Clerk: [[https://www.marks-clerk.com/insights/latest-insights/102mp7s-can-ai-legally-clone-open-source-unpacking-clean-room-as-a-service/][Can AI legally clone open source?]]
+- Phoronix: [[https://www.phoronix.com/news/Photocraft-Filmcraft-AI][article about PhotoCraft and FilmCraft]]
+- GNU project: [[https://gnu.org/philosophy/words-to-avoid.html#ArtificialIntelligence][Words to avoid: Artificial Intelligence]]
