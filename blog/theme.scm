@@ -34,7 +34,7 @@
   "“We do this not because it is easy, but because we thought it would be easy” - John F. Kennedy 1962")
 
 (define %description
-  "A minimal, responsive and feature-rich Jekyll theme for technical writing.")
+  "Notes about C++ patterns, techniques and idioms, embedded development and GNU Guix.")
 
 (define %author-url "https://github.com/zie87")
 

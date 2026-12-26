@@ -39,3 +39,16 @@ This needs Guix and a GitHub token with the `write:packages` permission:
 2. Log in once with `guix shell skopeo -- skopeo login ghcr.io`.
 3. Run `just image`. It builds and uploads a new image and writes its name to
    `.container-image` and the GitHub workflow. Commit both files.
+
+## License
+
+- **Source code of the site:** Copyright (C) 2023-2026 Tobias Zindl, licensed
+  under the GNU General Public License, version 3 or (at your option) any later
+  version, see `LICENSE`.
+- **Posts and pages** in `posts/`, `drafts/` and `pages/`, including their code
+  examples and images: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Chirpy theme** by Cotes Chung: the files in `assets/chirpy`, and the parts of
+  the layout and configuration that are based on it, are under the MIT license,
+  see `assets/chirpy/LICENSE`.
+- **Avatar and favicons:** from the [Freedoom](https://freedoom.github.io)
+  project, under its BSD license, see `assets/img/LICENSE.freedoom.txt`.
