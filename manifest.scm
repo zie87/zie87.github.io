@@ -4,4 +4,4 @@
 ;; instead; keep the versions in tools/setup.sh in sync.
 
 (specifications->manifest
-  (list "haunt@0.4.0" "guile@3.0" "emacs-minimal" "python" "python-pygments" "just"))
+  (list "bash-minimal" "coreutils" "haunt@0.4.0" "guile@3.0" "emacs-minimal" "python" "python-pygments" "just"))
