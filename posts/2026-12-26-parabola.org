@@ -1,0 +1,310 @@
+#+title: Parabola: What Could Possibly Go Wrong?
+#+date: 2026-12-26 20:00:00
+#+categories: Free Software
+#+keywords: parabola, arch, gnu, linux, free software, openrc, mate
+
+I needed an Arch-based distribution for some experiments, and I thought this was a great opportunity to try out [[https://www.parabola.nu/][Parabola]]. I'm in favor of a fully free system, and a VM should not need any proprietary drivers anyway. I thought this would replicate the feeling of my first Arch installation, so I also wanted to use [[https://wiki.parabola.nu/OpenRC][OpenRC]] as the init system and [[https://mate-desktop.org/][MATE]], a desktop that looks like the good old GNOME 2.
+
+#+begin_info
+*What is Parabola?* [[https://www.parabola.nu/][Parabola]] is a distribution based on Arch Linux, which contains only free software. It follows the [[https://www.gnu.org/distros/free-system-distribution-guidelines.html][GNU Free System Distribution Guidelines]] (FSDG) and uses the Linux-libre kernel. It stays compatible with Arch, so it is also possible to [[https://wiki.parabola.nu/Migration_from_Arch][migrate]] an existing Arch system.
+#+end_info
+
+I used Arch-based distributions from 2012 to 2020. I started with Chakra, moved on to plain Arch and spent a short time with Manjaro. So I'm not new to terminal-based installations and expected this to be easy and fun. I thought all I had to do was follow the [[https://wiki.parabola.nu/Beginners%27_Guide][Beginners’ Guide]]. But my first attempt ended at a GRUB prompt without a kernel, after I had to leave and enter the chroot multiple times, because my system was missing essentials. In this post, we go through the installation step by step. I will explain what went wrong on my first try.
+
+#+begin_info
+*What about Hyperbola?* [[https://www.hyperbola.info/][Hyperbola]] is another FSDG distribution that uses the package management of Arch. It was started in 2017, mostly by [[https://lists.parabola.nu/pipermail/dev/2017-May/005517.html][former Parabola developers]]. Parabola follows the rolling releases of Arch, while Hyperbola focuses on long-term support and takes security patches from Debian. Its final goal is a BSD descendant called HyperbolaBSD.
+#+end_info
+
+* Prepare the live system
+
+First, we need to grab a live ISO from the [[https://wiki.parabola.nu/Get_Parabola][website]]. The current ISO is from April 2022 and comes with a 5.17.3 kernel. I was afraid that the update from such an old state would not work, because this was a common issue with Arch. But for this installation it was no problem at all. The boot menu made me smile:
+
+#+caption: boot menu of the live system
+#+attr_html: :alt Parabola live boot menu
+[[file:../assets/img/parabola/live_boot_menu.png]]
+
+During the boot, Parabola asks for the language and the keymap. This is a nice surprise, because we do not need to load the keymap by hand:
+
+#+caption: language and keymap selection
+#+attr_html: :alt dialogs to choose the language and the keymap
+[[file:../assets/img/parabola/live_language_and_keymap.png]]
+
+After the boot, we have a root shell. So far it was a great experience. Before we can install anything, we need to adjust the keys of the package manager.
+
+** Update the keys
+
+All packages are signed, and pacman checks the signatures before it installs something. The keys on the ISO are as old as the ISO itself, so we need to update them first:
+
+#+begin_src bash
+pacman -Syy --needed parabola-keyring archlinux-keyring
+pacman-key --populate
+#+end_src
+
+The first command installs the current keys:
+
+- ~-S~ :: Installs packages from the repositories.
+
+- ~-yy~ :: Downloads the package databases. A single ~y~ only does this if they look outdated, the second one forces it.
+
+- ~--needed~ :: Skips packages that are already up to date.
+
+- ~parabola-keyring archlinux-keyring~ :: The keys of the Parabola and the Arch developers. We need both, because Parabola takes most of its packages from Arch.
+
+The second command, ~pacman-key --populate~, loads the keys from these packages into the keyring of pacman.
+
+** Enable the nonsystemd repository
+
+This is where my first mistake happened: the packages for a system without systemd are in their own repository, called ~nonsystemd~. It is not enabled by default. I did not know this in my first attempt, so pacman could not find ~elogind~ and the OpenRC packages. To enable it, we open ~/etc/pacman.conf~ with ~nano~ and add these lines above all other repositories:
+
+#+begin_src ini
+[nonsystemd]
+Include = /etc/pacman.d/mirrorlist
+#+end_src
+
+The first line is the name of the repository, and ~Include~ loads the list of servers from the given file. The position is important: if several repositories contain the same package, pacman takes it from the first one. Parabola has packages like ~dbus~ and ~polkit~ in two variants, and we want the ones from ~nonsystemd~. Then we need to download the package databases again, now including the new repository: ~pacman -Syy~.
+
+* Prepare the disk
+
+I use only one partition to keep it simple. We can create it with ~parted~:
+
+#+begin_danger
+This command deletes everything on ~/dev/vda~. Check the name of your disk with ~lsblk~ first.
+#+end_danger
+
+#+begin_src bash
+parted -s /dev/vda mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
+#+end_src
+
+We pass multiple instructions to ~parted~ at once:
+
+- ~-s~ :: Runs in script mode, so ~parted~ does not ask any questions.
+
+- ~/dev/vda~ :: The disk. The name ~vda~ is used for the virtual disks of a VM. On real hardware, it would be something like ~sda~ or ~nvme0n1~.
+
+- ~mklabel msdos~ :: Creates a new partition table in the MBR format. This is enough for a VM that boots with a classic BIOS.
+
+- ~mkpart primary ext4 1MiB 100%~ :: Creates a primary partition that uses the complete disk. The first MiB stays empty, because GRUB needs some space in front of the partition. The value ~ext4~ only sets the type, it does not create a file system.
+
+- ~set 1 boot on~ :: Marks the first partition as bootable.
+
+Now we can create the file system and mount it:
+
+#+begin_src bash
+mkfs.ext4 -L parabola /dev/vda1
+mount /dev/vda1 /mnt
+#+end_src
+
+The argument ~-L~ gives the file system a name, which can be chosen freely. Everything we install into ~/mnt~ is now written to our new partition.
+
+* Install the base system
+
+Arch provides the script ~pacstrap~ to install packages into a mounted system. In my first attempt, I used the command as I understood it from the Beginners’ Guide:
+
+#+begin_src bash
+pacstrap -i /mnt base base-devel elogind
+#+end_src
+
+This runs without a complaint, as soon as ~nonsystemd~ is enabled. But the result is not usable. It has no kernel, no network and no editor. I noticed these one after another. Every time, I had to exit the ~arch-chroot~, run ~pacstrap~ and enter it again. This was not very pleasant, so let us install everything at once:
+
+#+begin_src bash
+pacstrap -i /mnt base base-devel elogind \
+  linux-libre-lts linux-libre-firmware \
+  networkmanager networkmanager-openrc openresolv \
+  nano
+#+end_src
+
+- ~-i~ :: Runs in interactive mode. Some dependencies are provided by more than one package, and pacman asks which one we want. The default is fine, because ~nonsystemd~ is our first repository.
+
+- ~/mnt~ :: The directory we want to install to.
+
+- ~base base-devel~ :: The minimal system, and the tools to build packages. There is also a package called ~parabola-base~, but this one is only for systemd.
+
+- ~elogind~ :: The replacement for the login manager of systemd.
+
+- ~linux-libre-lts~ :: The kernel with long-term support. I was surprised that ~base~ does not install a kernel. This was the reason for my GRUB prompt: there was simply nothing to boot.
+
+- ~linux-libre-firmware~ :: The free firmware files for the kernel.
+
+- ~networkmanager networkmanager-openrc~ :: NetworkManager configures the network. The second package contains the service file for OpenRC. Without a service file, OpenRC cannot start it.
+
+- ~openresolv~ :: Manages the file ~/etc/resolv.conf~, which contains the DNS servers.
+
+- ~nano~ :: The editor. We need it soon, and it is no fun to notice this inside the chroot.
+
+The last missing piece is the ~fstab~. This file tells the system which partitions to mount during the boot:
+
+#+begin_src bash
+genfstab -p /mnt >> /mnt/etc/fstab
+#+end_src
+
+The script ~genfstab~ looks at everything mounted below ~/mnt~ and prints the matching entries. The flag ~-p~ leaves out pseudo file systems like ~/proc~, and with ~>>~ we append the output to the file of the new system.
+
+* Configure the new system
+
+Now we can switch into our new system:
+
+#+begin_src bash
+arch-chroot /mnt
+#+end_src
+
+A /chroot/ changes the root directory, so all following commands work on the new system. The script ~arch-chroot~ also mounts ~/proc~, ~/sys~ and ~/dev~ for us, which are needed by tools like GRUB.
+
+First, we set the time zone. For this, we link the matching file to ~/etc/localtime~:
+
+#+begin_src bash
+ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
+#+end_src
+
+The flag ~-s~ creates a symbolic link, and ~-f~ replaces the file if it already exists.
+
+** Enable the nonsystemd repository, again
+
+The new system has its own ~/etc/pacman.conf~, and there ~nonsystemd~ is not enabled. So we need to add the same two lines again.
+
+I forgot this and only noticed it after the installation. I called ~pacman -Syu~ to update the system, and it wanted to replace nearly everything with the systemd variants. If you see systemd packages in such a list, stop and check your ~pacman.conf~.
+
+** Fix the name resolution
+
+The next step would be to install GRUB, but in my case pacman could not reach any server:
+
+#+caption: no name resolution in the chroot
+#+attr_html: :alt pacman fails to resolve redirector.parabola.nu
+[[file:../assets/img/parabola/chroot_dns_error.png]]
+
+The message ~Could not resolve host~ tells us that the network itself is not the problem. The system just does not know which DNS server to ask. The screenshot also shows why: ~/etc/resolv.conf~ contains only comments, even outside of the chroot.
+
+So we need to find a DNS server. In my VM, this is the gateway, and we can look it up with:
+
+#+begin_src bash
+ip route
+#+end_src
+
+The address behind ~default via~ is the gateway, in my case ~192.168.122.1~. We write it into the file and test it:
+
+#+begin_src bash
+echo 'nameserver 192.168.122.1' > /etc/resolv.conf
+getent hosts gnu.org
+#+end_src
+
+The command ~getent hosts~ resolves a name in the same way as other programs do. If it prints an address, we are done.
+
+#+begin_tip
+We could also add ~grub~ to the ~pacstrap~ call. It runs outside of the chroot, where the name resolution works. Then we would not need the network in the chroot at all.
+#+end_tip
+
+** Install the boot loader
+
+Now we can install GRUB:
+
+#+begin_src bash
+pacman -Syy grub
+grub-install /dev/vda
+grub-mkconfig -o /boot/grub/grub.cfg
+#+end_src
+
+The command ~grub-install~ writes the boot loader to the disk. The argument has to be the disk (~/dev/vda~) and not the partition (~/dev/vda1~). Then ~grub-mkconfig~ searches for installed kernels and creates the boot menu. The argument ~-o~ defines the output file.
+
+Take a look at the output of ~grub-mkconfig~. It prints a ~Found linux image~ line for each kernel. If this line is missing, there is no kernel, and you will end up at the same GRUB prompt as I did.
+
+** Enable the network and create a user
+
+NetworkManager is installed, but it is not started yet. With OpenRC, we enable a service by adding it to a /runlevel/:
+
+#+begin_src bash
+rc-update add NetworkManager default
+#+end_src
+
+The runlevel ~default~ contains all services that are started during a normal boot.
+
+Finally, we need a password for root and a normal user:
+
+#+begin_src bash
+passwd
+useradd -m zie
+passwd zie
+#+end_src
+
+Without an argument, ~passwd~ sets the password for the current user, which is root. The flag ~-m~ creates the home directory for the new user.
+
+Now we can leave the chroot, unmount the partition and reboot:
+
+#+begin_src bash
+exit
+umount /mnt
+reboot
+#+end_src
+
+This time, we get a login instead of a GRUB prompt:
+
+#+caption: first login on the new system
+#+attr_html: :alt login on Parabola with the 6.18.58 LTS kernel
+[[file:../assets/img/parabola/installed_first_login.png]]
+
+* Install the desktop
+
+I installed only the ~mate~ group first and could not start it. To my surprise, the X server is not a dependency of MATE. So we need to install both. We are logged in as a normal user, so we switch to root first:
+
+#+begin_src bash
+su -
+pacman -S mate xorg-server xorg-xinit xorg-xauth xf86-input-libinput xterm
+exit
+#+end_src
+
+The ~-~ after ~su~ gives us a clean login shell for root, and with ~exit~ we go back to our normal user. The packages are:
+
+- ~mate~ :: The package group with the desktop.
+- ~xorg-server~ :: The X server, which draws on the screen and handles the input.
+- ~xorg-xinit~ :: Provides ~startx~ to start the X server from the console.
+- ~xorg-xauth~ :: Manages the access to the X server. It is used by ~startx~.
+- ~xf86-input-libinput~ :: The driver for keyboard and mouse.
+- ~xterm~ :: A simple terminal, so we have at least one in our desktop.
+
+The command ~startx~ reads the file ~~/.xinitrc~ to know what it should start. We create it with this content:
+
+#+begin_src bash
+#!/bin/sh
+export XDG_CURRENT_DESKTOP=MATE
+export XDG_SESSION_DESKTOP=mate
+export XDG_SESSION_TYPE=x11
+
+for f in /etc/X11/xinit/xinitrc.d/*.sh; do
+  [ -x "$f" ] && . "$f"
+done
+
+if [ -n "$DBUS_SESSION_BUS_ADDRESS" ]; then
+  exec mate-session
+fi
+exec dbus-run-session -- mate-session
+#+end_src
+
+The ~XDG~ variables tell the applications which desktop is running and that it uses X11. The loop runs the start scripts that other packages have installed for X sessions.
+
+The last part starts MATE. The programs of the desktop talk to each other over /D-Bus/, so they need a session bus. If ~DBUS_SESSION_BUS_ADDRESS~ is set, there is already one, and we can start ~mate-session~ directly. Otherwise, ~dbus-run-session~ creates a new bus for us. The ~exec~ replaces the shell with the desktop, so the X server stops when we log out.
+
+Now we only need to make the file executable and start the desktop:
+
+#+begin_src bash
+chmod +x ~/.xinitrc
+startx
+#+end_src
+
+And it works:
+
+#+caption: MATE on Parabola
+#+attr_html: :alt MATE desktop with the default theme
+[[file:../assets/img/parabola/mate_desktop.png]]
+
+If the desktop does not start, check if the services for D-Bus and elogind are running. We can do this with ~rc-service dbus status~ and ~rc-service elogind status~.
+
+* Summary
+
+In this post, we installed Parabola with OpenRC and MATE in a VM. Most of the problems in my first attempt were my own mistakes. I did not know enough about the distribution and tried to rush through the Beginners’ Guide. It also seems to miss some steps. The [[https://wiki.parabola.nu/Installation_Guide][Installation Guide]] is better, but it does not seem to be complete either. Still, it is doable if you concentrate.
+
+Parabola gives you more options than the Arch installation I remember. This freedom comes at a cost: you need to think more about what you are doing. It will not be my daily driver, but it humbled me at least as much as my first Arch installation over a decade ago.
+
+* References
+
+- [[https://wiki.parabola.nu/Beginners%27_Guide][Parabola: Beginners’ Guide]]
+- [[https://wiki.parabola.nu/Installation_Guide][Parabola: Installation Guide]]
+- [[https://wiki.parabola.nu/OpenRC][Parabola: OpenRC]]
+- [[https://wiki.parabola.nu/Migration_from_Arch][Parabola: Migration from Arch]]
